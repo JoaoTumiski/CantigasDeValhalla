@@ -16,7 +16,7 @@ Todos os números estão no código (`Config\InstrumentConfig.cs`). O racional e
 
 ## 2. Publicação
 
-- [?] Repositório no GitHub: https://github.com/JoaoTumiski/Cantigas-de-Valhalla (código em MIT, assets com todos os direitos reservados).
+- [?] Repositório no GitHub: https://github.com/JoaoTumiski/CantigasDeValhalla (código em MIT, assets com todos os direitos reservados).
 - [?] Aprovar a descrição do `Thunderstore\manifest.json`. O `website_url` fica vazio até existir um site.
 - [?] Quando for publicar no Thunderstore: rodar `Thunderstore\empacotar.ps1` e conferir a página (ícone, README, dependências).
 - [?] Opcional: registrar o programa (e o nome) no INPI.
