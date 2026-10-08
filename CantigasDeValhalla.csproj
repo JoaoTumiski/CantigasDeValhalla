@@ -1,0 +1,154 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Unity / Valheim usam .NET Standard 2.1 -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+
+    <AssemblyName>CantigasDeValhalla</AssemblyName>
+    <RootNamespace>CantigasDeValhalla</RootNamespace>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Não deixa o caminho da pasta do desenvolvedor dentro da DLL (aparece no caminho do .pdb) -->
+    <PathMap>$(MSBuildProjectDirectory)=/src/CantigasDeValhalla</PathMap>
+
+    <!-- Pasta do Valheim (referências e cópia depois de compilar). Outro caminho: dotnet build -p:ValheimDir="D:\Jogos\Valheim" -->
+    <ValheimDir Condition="'$(ValheimDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(ValheimDir)\BepInEx\core\BepInEx.dll</HintPath>
+    </Reference>
+
+    <Reference Include="0Harmony">
+      <HintPath>$(ValheimDir)\BepInEx\core\0Harmony.dll</HintPath>
+    </Reference>
+
+    <Reference Include="Jotunn">
+      <HintPath>$(ValheimDir)\BepInEx\plugins\Jotunn.dll</HintPath>
+    </Reference>
+
+    <Reference Include="assembly_valheim">
+      <HintPath>$(ValheimDir)\valheim_Data\Managed\assembly_valheim.dll</HintPath>
+    </Reference>
+
+    <Reference Include="UnityEngine">
+      <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.dll</HintPath>
+    </Reference>
+
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
+    </Reference>
+
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
+    </Reference>
+
+  <Reference Include="UnityEngine.AnimationModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.PhysicsModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.AssetBundleModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.ImageConversionModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.UnityWebRequestModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.ParticleSystemModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.ParticleSystemModule.dll</HintPath>
+  </Reference>
+
+  <!-- Roda de músicas (UI radial do Valheim 1.0) -->
+  <Reference Include="UnityEngine.UI">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.UI.dll</HintPath>
+  </Reference>
+
+  <!-- Tela do modo tocar (Canvas e fonte) -->
+  <Reference Include="UnityEngine.UIModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="UnityEngine.TextRenderingModule">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+  </Reference>
+
+  <Reference Include="Unity.TextMeshPro">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\Unity.TextMeshPro.dll</HintPath>
+  </Reference>
+
+  <Reference Include="assembly_utils">
+    <HintPath>$(ValheimDir)\valheim_Data\Managed\assembly_utils.dll</HintPath>
+  </Reference>
+
+  </ItemGroup>
+
+  <Target Name="CopyToValheim" AfterTargets="Build">
+    <PropertyGroup>
+      
+    </PropertyGroup>
+
+    <MakeDir Directories="$(ValheimDir)\BepInEx\plugins\CantigasDeValhalla"
+             Condition="!Exists('$(ValheimDir)\BepInEx\plugins\CantigasDeValhalla')" />
+
+    <Copy
+      SourceFiles="$(TargetPath)"
+      DestinationFolder="$(ValheimDir)\BepInEx\plugins\CantigasDeValhalla"
+      SkipUnchangedFiles="true" />
+
+    <!-- Áudios: Samples\<Instrumento>\*.wav -> plugins\CantigasDeValhalla\Audio\<Instrumento>\ -->
+    <PropertyGroup>
+      <SongsDir>$(MSBuildProjectDirectory)\Samples</SongsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <AudioFiles Include="$(SongsDir)\Drum\*.wav" Instrument="Drum" />
+      <AudioFiles Include="$(SongsDir)\Flute\*.wav" Instrument="Flute" />
+      <AudioFiles Include="$(SongsDir)\Lute\*.wav" Instrument="Lute" />
+    </ItemGroup>
+
+    <Copy
+      SourceFiles="@(AudioFiles)"
+      DestinationFiles="@(AudioFiles->'$(ValheimDir)\BepInEx\plugins\CantigasDeValhalla\Audio\%(Instrument)\%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+
+  </Target>
+
+  <!-- Músicas do mod: Songs\*.mid ficam embutidas na DLL -->
+  <ItemGroup>
+    <EmbeddedResource Include="Songs\**\*.mid" LogicalName="Songs/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Icones do mod: Arte\Icones\*.png ficam embutidos na DLL (a pasta Referencia fica de fora) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Arte\Icones\*.png" LogicalName="Icones/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Os scripts do Unity (Arte\Unity) pertencem ao projeto do Unity, nao a DLL do mod -->
+  <ItemGroup>
+    <Compile Remove="Arte\**" />
+  </ItemGroup>
+
+  <!-- Modelos 3D: o pacote gerado pelo Unity (Arte\Pacotes) fica embutido na DLL -->
+  <ItemGroup>
+    <EmbeddedResource Include="Arte\Pacotes\instrumentos_modelos" LogicalName="Modelos/instrumentos_modelos" />
+  </ItemGroup>
+
+</Project>

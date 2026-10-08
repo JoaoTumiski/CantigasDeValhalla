@@ -1,0 +1,14 @@
+* text=auto
+
+*.cs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csproj text eol=lf
+*.ps1 text eol=lf
+
+*.blend binary
+*.fbx binary
+*.png binary
+*.wav binary
+*.mid binary
+instrumentos_modelos binary
