@@ -7,18 +7,15 @@ using CantigasDeValhalla.Config;
 
 namespace CantigasDeValhalla.Audio
 {
-    /// <summary>
-    /// Carrega os WAV de cada instrumento (pasta Audio\&lt;Instrumento&gt; ao lado da DLL) e registra um prefab de som por nota:
-    /// cantigas_&lt;instrumento&gt;_base_1..7 e cantigas_&lt;instrumento&gt;_high_1..7 (oitava alta).
-    /// </summary>
+    /// <summary>Carrega os WAV de Audio\&lt;Instrumento&gt; e registra um som por nota.</summary>
     public static class InstrumentAudioPrefabs
     {
         private class Voice
         {
             public string Folder;      // Audio\<Folder> e parte do nome do prefab
-            public string[] Base;      // arquivos das 7 notas graves
-            public string[] High;      // arquivos das 7 notas da oitava alta
-            public float SpatialBlend; // 1 = som 3D puro
+            public string[] Base;
+            public string[] High;
+            public float SpatialBlend;
             public bool PlayOnAwake;
             public float MaxDistance;
             public bool GainFromConfig; // o tambor recebe ganho direto nas amostras
@@ -42,8 +39,7 @@ namespace CantigasDeValhalla.Audio
             },
             new Voice
             {
-                // O tambor precisa empurrar ar: menos seco que o 3D puro, mais alcance e ganho nas amostras.
-                // Não toca ao nascer: o prefab só vira som quando alguém bate.
+                // O tambor não é totalmente 3D, para ter mais corpo e alcance
                 Folder = "Drum",
                 Base = new[] { "Drum_Base_01.wav", "Drum_Base_02.wav", "Drum_Base_03.wav", "Drum_Base_04.wav", "Drum_Base_05.wav", "Drum_Base_06.wav", "Drum_Base_07.wav" },
                 High = new[] { "Drum_High_01.wav", "Drum_High_02.wav", "Drum_High_03.wav", "Drum_High_04.wav", "Drum_High_05.wav", "Drum_High_06.wav", "Drum_High_07.wav" },
@@ -65,7 +61,6 @@ namespace CantigasDeValhalla.Audio
 
         private static void RegisterOne(Voice voice, string prefabName, string fileName)
         {
-            // Já registrado
             if (PrefabManager.Instance.GetPrefab(prefabName) != null)
                 return;
 
@@ -80,10 +75,7 @@ namespace CantigasDeValhalla.Audio
             CantigasDeValhallaMod.Instance.StartCoroutine(LoadAndRegister(voice, prefabName, audioPath));
         }
 
-        /// <summary>
-        /// Amplifica as amostras do clipe. O volume do AudioSource não passa de 1,0,
-        /// então o ganho é aplicado direto nos dados; tanh evita estourar o áudio.
-        /// </summary>
+        /// <summary>Ganho nas amostras, porque o AudioSource não passa de volume 1; o tanh evita estourar.</summary>
         private static void ApplyGain(AudioClip clip, float gain)
         {
             if (gain <= 1f)

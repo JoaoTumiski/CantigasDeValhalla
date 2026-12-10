@@ -6,12 +6,8 @@ using CantigasDeValhalla.Network;
 namespace CantigasDeValhalla.Bard
 {
     /// <summary>
-    /// Entrega o bônus a quem está por perto e soma as conjurações de vários músicos (bônus de grupo).
-    ///
-    /// Como funciona: quem conjura aplica o bônus em si e avisa os outros jogadores por um RPC.
-    /// Cada computador que recebe o aviso confere se está perto do músico e, se estiver, guarda a conjuração,
-    /// soma com as outras recentes da mesma música e aplica o resultado no próprio jogador.
-    /// Assim todos chegam à mesma conta sem um servidor decidindo.
+    /// Bônus de grupo sem servidor: quem conjura avisa os outros, e cada computador por perto soma as conjurações
+    /// recentes da mesma música e aplica o resultado no próprio jogador.
     /// </summary>
     public static class BardGroup
     {
@@ -24,16 +20,13 @@ namespace CantigasDeValhalla.Bard
             /// <summary>Força pelos acertos (0 a 1), sem a habilidade Bardo</summary>
             public float Strength;
 
-            /// <summary>Nível da habilidade Bardo de quem conjurou (0 a 100)</summary>
             public int Skill;
 
             public float Time;
         }
 
-        /// <summary>Conjurações recentes por efeito (várias músicas podem dar o mesmo efeito)</summary>
         private static readonly Dictionary<string, List<Contribution>> _recent = new();
 
-        /// <summary>Eu conjurei: aplica em mim e avisa os outros</summary>
         public static void OnLocalCast(
             Player local, BardBonus bonus, string instrumentId, float strength, int level, int skill)
         {
@@ -48,7 +41,6 @@ namespace CantigasDeValhalla.Bard
                 + $"grupo: {result.Members} músico(s), banda x{result.BandMultiplier:0.00}");
         }
 
-        /// <summary>Outro jogador conjurou: se eu estou perto, entro no bônus</summary>
         public static void OnRemoteCast(
             Player caster, string songName, string instrumentId, float strength, int level, int skill)
         {
@@ -59,7 +51,7 @@ namespace CantigasDeValhalla.Bard
             if (!BardBonuses.TryGet(songName, out BardBonus bonus))
                 return;
 
-            // Os dados vêm da rede: não confia em valores fora do esperado
+            // Dados vindos da rede
             strength = Mathf.Clamp01(strength);
             level = BardBalance.ClampLevel(level);
             skill = Mathf.Clamp(skill, 0, 100);
@@ -75,7 +67,6 @@ namespace CantigasDeValhalla.Bard
             GroupResult result = Add(bonus, caster.GetPlayerID(), instrumentId, level, strength, skill);
             ApplyToLocal(local, bonus, result, caster.GetPlayerName());
 
-            // O brilho no músico, para quem está por perto ver de onde veio
             CastEffects.SpawnEffects(
                 InstrumentConfig.BardCastEffects.Value,
                 caster,
@@ -86,7 +77,6 @@ namespace CantigasDeValhalla.Bard
                 + $"grupo: {result.Members} músico(s), banda x{result.BandMultiplier:0.00}");
         }
 
-        /// <summary>Guarda a conjuração, descarta as antigas e calcula o resultado do grupo</summary>
         private static GroupResult Add(
             BardBonus bonus, long casterId, string instrumentId, int level, float strength, int skill)
         {
@@ -100,7 +90,6 @@ namespace CantigasDeValhalla.Bard
                 _recent[key] = list;
             }
 
-            // fora da janela de tempo ou do mesmo músico (a conjuração nova substitui a antiga)
             list.RemoveAll(c => now - c.Time > window || c.CasterId == casterId);
 
             list.Add(new Contribution
@@ -113,8 +102,7 @@ namespace CantigasDeValhalla.Bard
                 Time = now
             });
 
-            // A habilidade Bardo de cada músico entra aqui: aumenta o valor (a força passa de 1 no topo)
-            // e soma segundos à duração; no grupo vale a maior duração
+            // A habilidade de cada músico aumenta o valor e a duração; no grupo vale a maior duração
             var members = new List<GroupMember>(list.Count);
             foreach (Contribution c in list)
             {
@@ -134,7 +122,6 @@ namespace CantigasDeValhalla.Bard
                 InstrumentConfig.BardGroupMaxBonus.Value);
         }
 
-        /// <summary>Aplica o resultado do grupo no jogador local e avisa (sem poluir: uma mensagem só)</summary>
         private static void ApplyToLocal(Player local, BardBonus bonus, GroupResult result, string casterName)
         {
             local.GetSEMan().AddStatusEffect(
@@ -151,12 +138,10 @@ namespace CantigasDeValhalla.Bard
 
             if (casterName == null)
             {
-                // O que o jogador vê ao conjurar: só isto, no meio da tela
                 local.Message(MessageHud.MessageType.Center, $"Conjurado!\n{bonus.Label}: {what} ({time}){band}");
                 return;
             }
 
-            // Quem recebe vê o efeito de amuleto também (o acorde já chega pelas notas)
             CastEffects.SpawnEffects(
                 InstrumentConfig.BardCastEffects.Value,
                 local,

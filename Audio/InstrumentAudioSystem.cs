@@ -46,7 +46,6 @@ namespace CantigasDeValhalla.Audio
                 Quaternion.identity
             );
 
-            // Volume por instrumento
             var source = go.GetComponent<AudioSource>();
             if (source != null)
             {
@@ -87,13 +86,12 @@ namespace CantigasDeValhalla.Audio
             var source = go.GetComponent<AudioSource>();
             if (source != null)
             {
-
                 source.volume *= volume * InstrumentConfig.LiveMasterVolume;
 
                 source.Play();
             }
 
-            // Batida repetida corta a anterior do mesmo som (senão os golpes se empilham e embolam)
+            // Batida repetida corta a anterior, senão os golpes se acumulam
             if (sfxName.StartsWith(DrumSoundPrefix))
             {
                 string key = player.GetInstanceID() + sfxName;
@@ -110,7 +108,5 @@ namespace CantigasDeValhalla.Audio
         private const string DrumSoundPrefix = "cantigas_drum_";
 
         private static readonly Dictionary<string, GameObject> _lastDrumHit = new();
-
-
     }
 }

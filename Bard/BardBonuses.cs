@@ -5,22 +5,15 @@ using CantigasDeValhalla.Config;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// Um efeito de bônus (o que o jogador recebe): como calcular os números a partir do nível do
-    /// instrumento e da força do bônus, e como descrever. Várias músicas podem dar o mesmo efeito.
-    /// </summary>
+    /// <summary>Um efeito de bônus. Várias músicas podem dar o mesmo.</summary>
     public class BardEffectDef
     {
-        /// <summary>"Odin", "Rest", "Marcha"...</summary>
         public string Key;
 
-        /// <summary>Nome do efeito na barra de status do jogo</summary>
         public string DisplayName;
 
-        /// <summary>Duração em segundos para o nível do instrumento</summary>
         public Func<int, float> Duration;
 
-        /// <summary>Texto do que o efeito faz, para o nível e a força dados (ex.: "+12% de regeneração de stamina")</summary>
         public Func<int, float, string> Describe;
 
         /// <summary>Preenche os números do efeito de status para o nível e a força (0 a 1) dados</summary>
@@ -30,7 +23,6 @@ namespace CantigasDeValhalla.Bard
         public int StatusHash => StatusName.GetStableHashCode();
     }
 
-    /// <summary>Uma música que dá um bônus a quem a conjura bem</summary>
     public class BardBonus
     {
         /// <summary>Identificador curto, também usado no nome do controle de espera</summary>
@@ -44,7 +36,6 @@ namespace CantigasDeValhalla.Bard
         public int CooldownHash => BardEffects.CooldownHash(Id);
     }
 
-    /// <summary>O que aconteceu ao tentar conceder o bônus de uma música</summary>
     public enum GrantResult
     {
         Granted,
@@ -53,10 +44,7 @@ namespace CantigasDeValhalla.Bard
         OnCooldown
     }
 
-    /// <summary>
-    /// Liga cada música ao seu bônus e concede o bônus quando a música é conjurada (modo Conjurar).
-    /// Falta só o barco (Remando para o Norte), que chega no passo 6 do plano.
-    /// </summary>
+    /// <summary>Liga cada música ao seu bônus e o concede quando ela é conjurada.</summary>
     public static class BardBonuses
     {
         private const float TickSeconds = 5f;
@@ -67,7 +55,6 @@ namespace CantigasDeValhalla.Bard
 
         static BardBonuses()
         {
-            // ---- efeitos ----
             AddEffect(new BardEffectDef
             {
                 Key = "Odin",
@@ -134,10 +121,9 @@ namespace CantigasDeValhalla.Bard
                     + $"-{BardBalance.Value("BerserkerPenalty", level) * strength:0.#} de armadura",
                 Apply = (se, level, strength) =>
                 {
-                    // Dano cortante somado a cada ataque (ver SE_BardBonusEffect.ModifyAttack)
                     se.m_flatSlash = BardBalance.Value("BerserkerSlash", level) * strength;
 
-                    // O preço: leva mais dano, aproximado por armadura negativa
+                    // A penalidade é uma armadura negativa
                     se.m_addArmor = -BardBalance.Value("BerserkerPenalty", level) * strength;
                 }
             });
@@ -172,7 +158,7 @@ namespace CantigasDeValhalla.Bard
                 }
             });
 
-            // Barco: o efeito só guarda o número; quem usa é o patch do barco (ShipBoostPatch)
+            // O efeito só guarda o número; quem aplica é o ShipBoost
             AddEffect(new BardEffectDef
             {
                 Key = "Remo",
@@ -197,7 +183,6 @@ namespace CantigasDeValhalla.Bard
             AddSong("Manha", "Manhã", "Manha");
             AddSong("Remando", "Remando para o Norte", "Remo");
 
-            // As três músicas de descanso compartilham o mesmo efeito, cada uma com a sua espera
             AddSong("Montanha", "Na Sala do Rei da Montanha", "Rest");
             AddSong("Greensleeves", "Greensleeves", "Rest");
             AddSong("Ode", "Ode à Alegria", "Rest");
@@ -222,7 +207,6 @@ namespace CantigasDeValhalla.Bard
 
         public static bool TryGet(string songName, out BardBonus bonus) => _bySong.TryGetValue(songName, out bonus);
 
-        /// <summary>Segundos que faltam para a música poder dar bônus de novo (0 = pronta)</summary>
         public static float CooldownRemaining(Player player, string songName)
         {
             if (player == null || !TryGet(songName, out BardBonus bonus))
@@ -232,10 +216,6 @@ namespace CantigasDeValhalla.Bard
             return cooldown != null ? Mathf.Max(0f, cooldown.GetRemaningTime()) : 0f;
         }
 
-        /// <summary>
-        /// Chamado quando a música termina de ser conjurada. Dá o bônus (com o efeito de amuleto) e coloca a
-        /// música em espera. O resultado diz o que aconteceu; quem chama decide o que mostrar.
-        /// </summary>
         public static GrantResult Grant(
             Player player, string instrumentId, string songName, float strength, int bandMembers = 1)
         {
@@ -252,10 +232,6 @@ namespace CantigasDeValhalla.Bard
             return GrantResult.Granted;
         }
 
-        /// <summary>
-        /// A música foi conjurada por mim: coloca a música em espera, toca o acorde e o efeito de amuleto,
-        /// e entrega o bônus ao grupo (a mim e a quem está por perto).
-        /// </summary>
         private static void ApplyBonus(
             Player player,
             string instrumentId,
@@ -268,17 +244,15 @@ namespace CantigasDeValhalla.Bard
 
             CastEffects.Play(player, instrumentId, strength);
 
-            // O nível da habilidade Bardo vale já nesta conjuração; a subida de nível só conta na próxima
+            // A habilidade vale já nesta conjuração; o nível ganho só conta na próxima
             int skill = BardSkill.Level(player);
 
-            // A conta do bônus (inclusive a banda, se outros também conjuraram) e o aviso aos outros ficam no grupo
             BardGroup.OnLocalCast(player, bonus, instrumentId, strength, level, skill);
 
             BardSkill.OnCast(player, strength, bandMembers);
             SpendDurability(player);
         }
 
-        /// <summary>Cada conjuração que dá bônus gasta durabilidade do instrumento (ele quebra em zero e se conserta na bancada)</summary>
         private static void SpendDurability(Player player)
         {
             var item = player.GetCurrentWeapon();

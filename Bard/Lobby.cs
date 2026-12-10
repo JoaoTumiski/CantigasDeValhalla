@@ -10,12 +10,8 @@ using CantigasDeValhalla.Rhythm;
 namespace CantigasDeValhalla.Bard
 {
     /// <summary>
-    /// Banda: sessão em grupo no modo Conjurar. Quem abre (o anfitrião) escolhe a música; os outros por perto
-    /// entram pela roda; só o anfitrião inicia, e todos começam a contagem juntos pela hora do mundo.
-    /// Não existe servidor: tudo vai por RPC entre os jogadores, cada um guarda o que precisa.
-    ///
-    /// A conjuração em si não muda: cada um calcula os próprios acertos e conjura aos 20 s, como antes.
-    /// Como o relógio é o mesmo, as conjurações caem juntas e o bônus de grupo (média + banda) as soma.
+    /// Banda: o anfitrião escolhe a música, os outros entram pela roda e todos começam juntos pela hora do mundo.
+    /// Não há servidor; tudo vai por RPC entre os jogadores.
     /// </summary>
     public static class Lobby
     {
@@ -35,7 +31,6 @@ namespace CantigasDeValhalla.Bard
         /// <summary>Folga entre apertar iniciar e a música começar: cobre a rede e a contagem 3-2-1</summary>
         private const double StartDelaySeconds = 3.5;
 
-        /// <summary>Uma banda que este computador conhece (a minha, se eu abri, ou a de outro)</summary>
         public class Info
         {
             public long HostId;
@@ -58,13 +53,11 @@ namespace CantigasDeValhalla.Bard
 
         private static readonly Dictionary<long, Info> _known = new();
 
-        // ---- eu como anfitrião ----
         private static Info _hosting;
         private static readonly List<Member> _members = new();
         private static MidiSong _hostSong;
         private static Coroutine _hostRoutine;
 
-        // ---- eu como convidado ----
         private static Info _joined;
         private static string _joinedInstrument;
         private static Coroutine _joinRoutine;
@@ -79,8 +72,6 @@ namespace CantigasDeValhalla.Bard
         public static bool IsHosting => _hosting != null;
         public static bool IsJoined => _joined != null;
         public static bool IsActive => IsHosting || IsJoined;
-
-        // ============ RPCs ============
 
         public static void Register(ZNetView znv, Player owner)
         {
@@ -110,9 +101,6 @@ namespace CantigasDeValhalla.Bard
         /// <summary>O anfitrião saiu antes do bônus: quem estava tocando a sessão dele para</summary>
         public static void SendAbort(Player host) => Send(host, RPC_Abort);
 
-        // ============ anfitrião ============
-
-        /// <summary>Abre uma banda na posição do jogador</summary>
         public static bool Open(Player player, string instrumentId, MidiSong song)
         {
             if (IsActive || player == null)
@@ -185,7 +173,6 @@ namespace CantigasDeValhalla.Bard
             }
         }
 
-        /// <summary>Quem foi para longe (ou saiu do jogo) deixa de contar na banda</summary>
         private static void DropFarMembers(Player host)
         {
             bool changed = false;
@@ -226,7 +213,6 @@ namespace CantigasDeValhalla.Bard
             RhythmGame.Start(player, instrumentId, song, startTime, player.GetPlayerID(), isSessionHost: true, sessionMembers: members);
         }
 
-        /// <summary>Anfitrião desiste antes de iniciar: avisa todos e limpa</summary>
         private static void Cancel(string message)
         {
             Player local = Player.m_localPlayer;
@@ -303,8 +289,6 @@ namespace CantigasDeValhalla.Bard
                 + $"{InstrumentConfig.LobbyStartKey.Value}: iniciar  |  Backspace: cancelar");
         }
 
-        // ---- um convidado quer entrar / sair ----
-
         private static void OnJoin(Player owner, long hostId, string instrument)
         {
             Player local = Player.m_localPlayer;
@@ -341,8 +325,6 @@ namespace CantigasDeValhalla.Bard
 
             CantigasDeValhallaMod.Verbose($"{owner.GetPlayerName()} saiu da banda");
         }
-
-        // ============ quem recebe notícias de uma banda ============
 
         private static void OnState(Player owner, long sender, string song, string instrument, int count, string text)
         {
@@ -449,9 +431,6 @@ namespace CantigasDeValhalla.Bard
             }
         }
 
-        // ============ convidado ============
-
-        /// <summary>Saguões abertos por outros, perto de mim (para a roda)</summary>
         public static List<Info> Nearby()
         {
             var result = new List<Info>();
@@ -523,7 +502,6 @@ namespace CantigasDeValhalla.Bard
             }
         }
 
-        /// <summary>Sai da banda (ou fecha a minha, se eu sou o anfitrião)</summary>
         public static void Leave(string message = null)
         {
             Player local = Player.m_localPlayer;
@@ -573,8 +551,6 @@ namespace CantigasDeValhalla.Bard
                 + $"Esperando {info.HostName} iniciar a banda  |  Backspace: sair");
         }
 
-        // ============ sinal no chão ============
-
         private static void ShowSign(Info info)
         {
             string sign = InstrumentConfig.LobbySign.Value;
@@ -593,7 +569,6 @@ namespace CantigasDeValhalla.Bard
             info.Sign = new GameObject[0];
         }
 
-        /// <summary>Apaga o sinal de banda que sumiu (anfitrião saiu ou foi longe demais sem avisar)</summary>
         private static void EnsureJanitor()
         {
             if (_janitor != null)
@@ -629,8 +604,6 @@ namespace CantigasDeValhalla.Bard
                 }
             }
         }
-
-        // ============ ajudas ============
 
         private static void DestroyHud()
         {

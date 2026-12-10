@@ -5,21 +5,13 @@ using CantigasDeValhalla.UI;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// O efeito de status de um bônus do bardo. Um só tipo serve para todos: o BonusKey diz qual é
-    /// (Odin, Rest, Marcha...), e o cálculo de cada um fica em BardBonuses.
-    /// O jogo chama SetLevel ao aplicar o efeito (também a distância, em outro jogador), com o nível do
-    /// instrumento e a força do bônus (0 a 1) nos dois números que o jogo carrega.
-    /// </summary>
+    /// <summary>Status de um bônus. O jogo chama SetLevel com o nível do instrumento e a força.</summary>
     public class SE_BardBonusEffect : SE_Stats
     {
-        /// <summary>Qual bônus é este (chave em BardBonuses). Copiado junto com o efeito.</summary>
         public string BonusKey;
 
-        /// <summary>Dano cortante somado a cada ataque (Fúria de Berserker)</summary>
         public float m_flatSlash;
 
-        /// <summary>Aumento da força de remo e de vela do barco (0,2 = +20%). Lido pelo patch do barco.</summary>
         public float m_boatForce;
 
         public override void SetLevel(int itemLevel, float skillLevel)
@@ -29,17 +21,15 @@ namespace CantigasDeValhalla.Bard
             if (!BardBonuses.TryGetEffect(BonusKey, out BardEffectDef def))
                 return;
 
-            // O nível do instrumento e os segundos extras de duração da habilidade Bardo vêm juntos no número
             int level = BardBalance.DecodeItemLevel(itemLevel, out int extraSeconds);
 
-            // Pode passar de 1: o bônus de banda soma até o teto (ver GroupMath)
+            // Passa de 1 quando há bônus de banda
             float strength = Mathf.Clamp(skillLevel, 0f, 3f);
 
             def.Apply(this, level, strength);
             RoundValues();
             m_ttl = def.Duration(level) + extraSeconds;
 
-            // Registro para validar o multiplayer: aparece também quando o efeito é aplicado por outro jogador
             CantigasDeValhallaMod.Verbose(
                 $"Efeito aplicado em mim: {def.DisplayName} | nível {level} | força {Mathf.RoundToInt(strength * 100f)}% | "
                 + $"{def.Describe(level, strength)} | dura {BardBalance.FormatTime(m_ttl)}");
@@ -49,10 +39,7 @@ namespace CantigasDeValhalla.Bard
                 + $"(força do bônus: {Mathf.RoundToInt(strength * 100f)}%).";
         }
 
-        /// <summary>
-        /// Arredonda os números do efeito: o jogo mostra o valor cru na descrição do efeito e na armadura
-        /// (5,1875 virava um número comprido). Valores "de soma" ficam com 1 casa; multiplicadores, com 2 (1%).
-        /// </summary>
+        /// <summary>O jogo mostra o valor cru na descrição do efeito, então os números são arredondados.</summary>
         private void RoundValues()
         {
             m_addArmor = Round(m_addArmor, 1);
@@ -67,7 +54,6 @@ namespace CantigasDeValhalla.Bard
         private static float Round(float value, int decimals) =>
             (float)System.Math.Round(value, decimals, System.MidpointRounding.AwayFromZero);
 
-        /// <summary>O jogo já multiplica o dano pelo m_damageModifier; aqui entra o dano cortante somado</summary>
         public override void ModifyAttack(Skills.SkillType skill, ref HitData hitData)
         {
             base.ModifyAttack(skill, ref hitData);
@@ -77,11 +63,7 @@ namespace CantigasDeValhalla.Bard
         }
     }
 
-    /// <summary>
-    /// Marca que uma música está em espera. Não dá bônus e fica **invisível** na barra de status
-    /// (a espera só aparece na roda de músicas, para quem toca): serve só para o mod saber quanto tempo falta
-    /// para a música poder dar bônus de novo. O jogo guarda o tempo restante junto com o personagem.
-    /// </summary>
+    /// <summary>Espera de uma música, invisível na barra de status. O jogo salva o tempo restante com o personagem.</summary>
     public class SE_BardCooldown : SE_Stats
     {
         public override void SetLevel(int itemLevel, float skillLevel)
@@ -91,22 +73,18 @@ namespace CantigasDeValhalla.Bard
         }
     }
 
-    /// <summary>Registro dos efeitos de status do bardo no jogo</summary>
     public static class BardEffects
     {
         private static readonly int RestedHash = "Rested".GetStableHashCode();
 
-        /// <summary>Efeito do bônus de barco (Remando para o Norte), lido pelo patch do barco</summary>
         public static readonly int BoatEffectHash = "Cantigas_Bard_Remo".GetStableHashCode();
 
-        /// <summary>Nome do efeito de espera de uma música (um por música)</summary>
         public static string CooldownName(string id) => "Cantigas_Cooldown_" + id;
 
         public static int CooldownHash(string id) => CooldownName(id).GetStableHashCode();
 
         public static void Register()
         {
-            // Um efeito por bônus, com o ícone Cantigas_Buff_<chave>
             foreach (BardEffectDef def in BardBonuses.Effects)
             {
                 var effect = ScriptableObject.CreateInstance<SE_BardBonusEffect>();
@@ -114,17 +92,16 @@ namespace CantigasDeValhalla.Bard
                 effect.m_name = def.DisplayName;
                 effect.BonusKey = def.Key;
                 effect.m_icon = IconLibrary.Get("Cantigas_Buff_" + def.Key);
-                effect.m_ttl = def.Duration(BardBalance.MinLevel); // ajustado de verdade em SetLevel
+                effect.m_ttl = def.Duration(BardBalance.MinLevel);
                 Add(effect);
             }
 
-            // Uma espera invisível por música
             foreach (BardBonus bonus in BardBonuses.All)
             {
                 var cooldown = ScriptableObject.CreateInstance<SE_BardCooldown>();
                 cooldown.name = CooldownName(bonus.Id);
                 cooldown.m_name = bonus.Label + " (espera)";
-                cooldown.m_hidden = true; // não aparece na barra de status, só na roda
+                cooldown.m_hidden = true;
                 cooldown.m_ttl = BardBalance.CooldownSeconds(BardBalance.MinLevel);
                 Add(cooldown);
             }
@@ -137,7 +114,6 @@ namespace CantigasDeValhalla.Bard
             ItemManager.Instance.AddStatusEffect(new CustomStatusEffect(effect, fixReference: false));
         }
 
-        /// <summary>Anota no log (modo detalhado) os números do "Rested" do jogo, para comparar na calibragem</summary>
         private static void LogVanillaRested()
         {
             try

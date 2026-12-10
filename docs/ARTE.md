@@ -11,7 +11,7 @@ Como os modelos e ícones chegam ao mod. Os arquivos ficam em `Arte\`.
 
 ## Convenções dos modelos
 
-- A pose final (posição, rotação, tamanho, postura do corpo, ponto das costas) fica no código, em `Config\InstrumentConfig.cs`, não no modelo.
+- A pose final (posição, rotação, tamanho, postura do corpo, ponto das costas, suporte de itens) fica no código, em `Config\InstrumentConfig.cs`, não no modelo.
 - Peças cujo nome contém `Gira`, `GiraX`, `GiraY`, `Rapido`, `Lento`, `Inv` ou `Flutua` são animadas em código (`Playback\ModelAnimator.cs`).
 - O material é uma cópia do shader padrão do jogo (`ItemModels.MakeMaterial`). O Conjurador usa mapa de emissão (`Conjurador_runa_brilho.png`, `Conjurador_simbolos_brilho.png`) e o brilho pulsa em código (`RuneGlow`).
 - Os itens soltos recebem um `BoxCollider` (`AddDropCollider`), senão caem no vazio.
@@ -19,5 +19,3 @@ Como os modelos e ícones chegam ao mod. Os arquivos ficam em `Arte\`.
 ## Ícones
 
 `Arte\Icones\*.png` ficam embutidos na DLL (`Icones/<nome>`): itens (`Cantigas_Lute`, `_Flute`, `_Drum`, `_Conjurer`), roda de músicas (`Cantigas_Roda_*`), status dos bônus (`Cantigas_Buff_*`) e a habilidade (`Cantigas_Skill_Bardo`). O ícone do pacote do Thunderstore é `Thunderstore\icon.png` (256x256).
-
-Os scripts que geravam os modelos e ícones não fazem parte deste repositório; os `.blend` e os PNG são a fonte.

@@ -6,7 +6,6 @@ namespace CantigasDeValhalla.Instruments
     {
         public string InstrumentId;
 
-        // índice 1–7
         public Dictionary<int, string> BaseSounds = new();
         public Dictionary<int, string> HighSounds = new();
     }

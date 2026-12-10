@@ -4,13 +4,9 @@ using UnityEngine;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// Silencia a música de fundo do Valheim enquanto há música de instrumentos por perto,
-    /// para as duas não tocarem ao mesmo tempo. Some aos poucos e volta aos poucos.
-    /// </summary>
+    /// <summary>Abaixa a música do jogo enquanto há instrumentos tocando por perto.</summary>
     public static class GameMusicDucker
     {
-        /// <summary>Quanto tempo o jogo fica em silêncio depois da última nota</summary>
         private const float LingerSeconds = 4f;
 
         private const float FadeOutSeconds = 1.5f;
@@ -21,7 +17,6 @@ namespace CantigasDeValhalla.Bard
         private static int _lastFrame = -1;
         private static bool _loggedDucked;
 
-        /// <summary>Pede o silêncio da música do jogo (renovado a cada nota)</summary>
         public static void Duck()
         {
             _duckUntil = Time.time + LingerSeconds;
@@ -33,7 +28,6 @@ namespace CantigasDeValhalla.Bard
             }
         }
 
-        /// <summary>Multiplicador de volume da música do jogo (1 = normal, 0 = silêncio). Atualiza uma vez por quadro.</summary>
         public static float Factor
         {
             get
@@ -58,10 +52,7 @@ namespace CantigasDeValhalla.Bard
         }
     }
 
-    /// <summary>
-    /// A música de fundo principal: o jogo recalcula o volume do zero a cada quadro,
-    /// então multiplicar depois é seguro e some quando o efeito acaba.
-    /// </summary>
+    /// <summary>O jogo recalcula o volume a cada quadro, então basta multiplicar depois.</summary>
     [HarmonyPatch(typeof(MusicMan), "UpdateMusic")]
     public static class MusicManDuckPatch
     {

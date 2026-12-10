@@ -35,13 +35,12 @@ namespace CantigasDeValhalla.UI
 
             string heldId = InstrumentRegistry.GetHeldInstrumentId(player);
 
-            // O modo Conjurar não existe no Conjurador de Canto (seriam teclas demais)
+            // O Conjurador de Canto só tem o modo Ouvir
             bool canPlayMode = heldId != null && heldId != InstrumentRegistry.ConjurerId;
             bool playMode = PlayMode && canPlayMode;
 
             var elements = new List<RadialMenuElement>();
 
-            // Alterna entre ouvir a música e tocar você mesmo; a roda não fecha e se atualiza
             if (canPlayMode)
             {
                 elements.Add(CreateElement(
@@ -81,7 +80,6 @@ namespace CantigasDeValhalla.UI
                     closeOnInteract: false
                 ));
 
-                // Saguões abertos por outros jogadores a até 20 m
                 foreach (Bard.Lobby.Info lobby in Bard.Lobby.Nearby())
                 {
                     Bard.Lobby.Info joinable = lobby;
@@ -99,7 +97,6 @@ namespace CantigasDeValhalla.UI
                         continue;
                     }
 
-                    // Só dá para entrar se o instrumento da mão tiver parte nessa música
                     MidiSong joinSong = FindSong(joinable.Song);
                     if (joinSong == null
                         || RhythmChartBuilder.Build(joinSong, heldId, Bard.BardBalance.LaneCount(player)).Count < MinNotesToPlay)
@@ -113,8 +110,6 @@ namespace CantigasDeValhalla.UI
                 }
             }
 
-            // Modo Ouvir: quem toca uma música do mod a até 7 m, e em que o meu instrumento tem parte,
-            // aparece como "Juntar-se"; ao clicar, entra na música no ponto em que ela está
             if (!playMode && heldId != null && !RhythmGame.IsActive)
             {
                 foreach (Midi.ListenTogether.Info nearby in Midi.ListenTogether.Nearby())
@@ -132,7 +127,6 @@ namespace CantigasDeValhalla.UI
                 }
             }
 
-            // Só as músicas que o instrumento da mão pode tocar (a orquestra toca todas)
             string[] voices = InstrumentRegistry.Voices(heldId);
 
             foreach (var entry in SongLibrary.List())
@@ -144,7 +138,6 @@ namespace CantigasDeValhalla.UI
                 if (playMode && !entry.IsBuiltIn)
                     continue;
 
-                // O tambor só toca músicas que tenham percussão
                 if (entry.Instrument == null && voices.Length == 1 && voices[0] == "Drum")
                 {
                     MidiSong candidate = SongLibrary.Load(entry);
@@ -156,15 +149,13 @@ namespace CantigasDeValhalla.UI
 
                 if (playMode)
                 {
-                    // Só entra se o instrumento tiver parte nessa música
                     MidiSong loaded = SongLibrary.Load(song);
                     if (loaded == null
                         || RhythmChartBuilder.Build(loaded, heldId, Bard.BardBalance.LaneCount(player)).Count < MinNotesToPlay)
                         continue;
                 }
 
-                // No modo Conjurar, uma música em espera não pode ser iniciada: o relógio no lugar do ícone
-                // e o tempo no nome avisam, e clicar não faz nada (a roda continua aberta)
+                // Música em espera mostra o relógio e não pode ser iniciada
                 float wait = playMode ? Bard.BardBonuses.CooldownRemaining(player, song.Name) : 0f;
 
                 if (wait > 0f)
@@ -195,10 +186,8 @@ namespace CantigasDeValhalla.UI
             radial.ConstructRadial(elements);
         }
 
-        /// <summary>Ouvir (a música toca sozinha) ou Conjurar (o jogador aperta as teclas)</summary>
         private static bool PlayMode;
 
-        /// <summary>No modo Conjurar: escolher a música abre uma banda para tocar em grupo</summary>
         private static bool LobbyMode;
 
         private const int MinNotesToPlay = 4;
@@ -230,7 +219,6 @@ namespace CantigasDeValhalla.UI
 
             if (PlayMode && instrumentId != InstrumentRegistry.ConjurerId)
             {
-                // Música em espera não inicia o modo Conjurar (a roda já a mostra como indisponível)
                 if (Bard.BardBonuses.CooldownRemaining(player, song.Name) > 0f)
                     return false;
 
@@ -247,10 +235,6 @@ namespace CantigasDeValhalla.UI
             return true;
         }
 
-        /// <summary>
-        /// Reaproveita o prefab de elemento da roda de emotes do jogo
-        /// e troca nome, ícone e ação.
-        /// </summary>
         private static RadialMenuElement CreateElement(
             string name,
             Sprite icon,
@@ -280,7 +264,6 @@ namespace CantigasDeValhalla.UI
     {
         private static bool Prefix(RadialBase radial)
         {
-            // Só intercepta "segurar emote" com instrumento na mão
             if (!ZInput.GetButton("OpenEmote"))
                 return true;
 

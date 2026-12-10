@@ -5,10 +5,7 @@ using System.Linq;
 
 namespace CantigasDeValhalla.Midi
 {
-    /// <summary>
-    /// Leitor mínimo de Standard MIDI File (formato 0/1/2, tempo em PPQ).
-    /// Só extrai notas (note on) e mudanças de tempo; o resto é ignorado.
-    /// </summary>
+    /// <summary>Leitor mínimo de Standard MIDI File: extrai notas e mudanças de tempo.</summary>
     public static class MidiParser
     {
         private const int DefaultMicrosPerQuarter = 500000; // 120 BPM
@@ -27,7 +24,7 @@ namespace CantigasDeValhalla.Midi
                 throw new InvalidDataException("Arquivo não é um MIDI (MThd ausente)");
 
             int headerLength = ReadInt32(data, ref pos);
-            ReadUInt16(data, ref pos); // formato (0/1/2, tratado igual)
+            ReadUInt16(data, ref pos);
             int trackCount = ReadUInt16(data, ref pos);
             int division = ReadUInt16(data, ref pos);
             pos += headerLength - 6;
@@ -97,7 +94,6 @@ namespace CantigasDeValhalla.Midi
                     }
                     else if (type == 0x58 && length >= 2 && timeSignature[0] == 0)
                     {
-                        // só a primeira fórmula de compasso: numerador e 2^denominador
                         timeSignature[0] = data[pos];
                         timeSignature[1] = 1 << data[pos + 1];
                     }
@@ -180,7 +176,6 @@ namespace CantigasDeValhalla.Midi
             return song;
         }
 
-        /// <summary>true se pelo menos 20% das notas começam junto com outra</summary>
         private static bool IsPolyphonic(MidiSong song)
         {
             var melodicNotes = song.Notes.Where(n => n.Channel != 9).ToList();
@@ -233,7 +228,6 @@ namespace CantigasDeValhalla.Midi
             return best;
         }
 
-        /// <summary>Converte tick em segundos seguindo o mapa de tempos (tempos já ordenados)</summary>
         private static float TickToSeconds(
             long tick,
             int ppq,
@@ -256,8 +250,6 @@ namespace CantigasDeValhalla.Midi
             seconds += (tick - segmentStart) * (micros / 1_000_000.0) / ppq;
             return (float)seconds;
         }
-
-        // ---- leitura binária (MIDI é big-endian) ----
 
         private static string ReadChunkId(byte[] data, ref int pos)
         {

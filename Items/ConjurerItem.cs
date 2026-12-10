@@ -6,21 +6,16 @@ using CantigasDeValhalla.Instruments;
 namespace CantigasDeValhalla.Items
 {
     /// <summary>
-    /// Conjurador de Canto: flauta, alaúde e tambor num só item, que toca qualquer música por completo, sozinho. Só serve
-    /// para ouvir (sem modo Conjurar, sem bônus e sem espera). Quem está por perto escuta sem precisar do arquivo da
-    /// música; quem tem o mesmo arquivo vê "Juntar-se" na roda. A receita gasta os três instrumentos.
-    ///
-    /// Para o jogo é um item de mão direita (por isso só se equipa sozinho e vale tudo que vale para a mão direita), mas o
-    /// modelo aparece na mão esquerda, com a postura de magia (ver DrumStickPatch, que faz o mesmo com o tambor).
+    /// Toca qualquer música por completo, só para ouvir. Para o jogo é um item de mão direita (assim se equipa
+    /// sozinho), mas o modelo aparece na esquerda (ver DrumStickPatch).
     /// </summary>
     public static class ConjurerItem
     {
         public const string DisplayName = "Conjurador de Canto";
 
-        /// <summary>Nome do item no jogo, com o prefixo do mod</summary>
         public const string InternalName = "Cantigas_Conjurer";
 
-        /// <summary>Modelo próprio e, enquanto ele não existir, o da flauta para dar o que ver nos testes de pose</summary>
+        // O da flauta é a reserva, caso o modelo próprio não esteja no pacote
         private const string ModelName = "Cantigas_Modelo_Conjurer";
         private const string PlaceholderModelName = "Cantigas_Modelo_Flute";
 

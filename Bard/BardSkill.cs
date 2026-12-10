@@ -6,13 +6,7 @@ using CantigasDeValhalla.UI;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// A habilidade Bardo (0 a 100): sobe a cada conjuração com bônus e melhora todos os bônus.
-    ///
-    /// - Valor: +0,15% por nível (até +15%), mais +5% nos marcos dos níveis 50 e 100 (+25% no total).
-    /// - Duração: +5 s nos marcos dos níveis 25 e 75 (+10 s no total).
-    /// Não bloqueia instrumento nem música. Os números ficam em [BardSkill] na configuração.
-    /// </summary>
+    /// <summary>Habilidade Bardo: sobe a cada conjuração e aumenta o valor e a duração dos bônus.</summary>
     public static class BardSkill
     {
         public const string Identifier = "babayaga.cantigasdevalhalla.bardo";
@@ -21,13 +15,11 @@ namespace CantigasDeValhalla.Bard
         public static readonly int[] DurationMilestones = { 25, 75 };
         public static readonly int[] ValueMilestones = { 50, 100 };
 
-        /// <summary>Cada outro músico na banda dá este tanto a mais de ganho de habilidade (até BandGainCap)</summary>
         private const float BandGainPerMember = 0.25f;
         private const float BandGainCap = 0.5f;
 
         public static Skills.SkillType Type { get; private set; } = Skills.SkillType.None;
 
-        /// <summary>Registra a habilidade no jogo (chamado no Awake, antes do mundo carregar)</summary>
         public static void Register()
         {
             Type = SkillManager.Instance.AddSkill(new SkillConfig
@@ -42,7 +34,6 @@ namespace CantigasDeValhalla.Bard
             CantigasDeValhallaMod.Verbose($"Habilidade Bardo registrada ({Type})");
         }
 
-        /// <summary>Nível atual (0 a 100) do jogador</summary>
         public static int Level(Player player)
         {
             if (player == null || Type == Skills.SkillType.None)
@@ -51,7 +42,6 @@ namespace CantigasDeValhalla.Bard
             return Mathf.Clamp(Mathf.FloorToInt(player.GetSkillLevel(Type)), 0, 100);
         }
 
-        /// <summary>Quanto os valores dos bônus são multiplicados (1 = sem habilidade, 1,25 = nível 100)</summary>
         public static float ValueMultiplier(int level)
         {
             level = Mathf.Clamp(level, 0, 100);
@@ -80,7 +70,6 @@ namespace CantigasDeValhalla.Bard
             return seconds;
         }
 
-        /// <summary>O próximo marco acima do nível dado, ou null se já passou de todos</summary>
         public static string NextMilestone(int level)
         {
             int best = int.MaxValue;
@@ -107,10 +96,6 @@ namespace CantigasDeValhalla.Bard
             return text;
         }
 
-        /// <summary>
-        /// Chamado quando eu conjuro com bônus: sobe a habilidade em proporção à força, com um ganho a mais
-        /// quando outros músicos estão na banda (+25% por músico, até +50%).
-        /// </summary>
         public static void OnCast(Player player, float strength, int bandMembers)
         {
             if (player == null || Type == Skills.SkillType.None || strength <= 0f)
@@ -125,6 +110,5 @@ namespace CantigasDeValhalla.Bard
             CantigasDeValhallaMod.Verbose(
                 $"Habilidade Bardo: +{gain:0.00} ponto(s) de conjuração (banda de {Mathf.Max(1, bandMembers)}) | nível {before} → {Level(player)}");
         }
-
     }
 }

@@ -4,7 +4,6 @@ namespace CantigasDeValhalla.Midi
 {
     public struct MidiNote
     {
-        /// <summary>Segundos desde o início da música</summary>
         public float Time;
 
         /// <summary>Canal MIDI 0-15 (canal 9 = percussão General MIDI)</summary>
@@ -28,34 +27,22 @@ namespace CantigasDeValhalla.Midi
         /// <summary>Segundos até o fim da faixa (usado para repetir em loop)</summary>
         public float Length;
 
-        /// <summary>true se existir qualquer nota no canal de percussão</summary>
         public bool HasPercussion;
 
-        /// <summary>
-        /// Semitons somados às notas melódicas para encaixar a música nas teclas brancas
-        /// (os bancos de som só têm D4..C6, sem sustenidos/bemóis)
-        /// </summary>
+        /// <summary>Semitons somados às notas melódicas para caber nas teclas brancas.</summary>
         public int Transpose;
 
-        /// <summary>
-        /// Só para música de uma voz com várias notas simultâneas (ex.: piano num canal só):
-        /// notas abaixo disto vão para o alaúde, as demais para a flauta. -1 = sem divisão.
-        /// </summary>
+        /// <summary>Em música de voz única com acordes, abaixo disto vai para o alaúde. -1 = sem divisão.</summary>
         public int SplitPitch = -1;
 
-        /// <summary>Código do arquivo (e da pasta de instrumento): igual em qualquer computador que tenha a mesma música</summary>
         public string Hash;
 
         /// <summary>true nas músicas que vêm no mod: a bateria já foi escrita para o tambor, não se simplifica</summary>
         public bool CuratedPercussion;
 
-        /// <summary>Quantos canais melódicos (fora a percussão) têm notas</summary>
         public int MelodicChannelCount;
 
-        /// <summary>
-        /// Canal da melodia principal: o melódico com a altura média mais alta.
-        /// Com mais de um canal melódico, a flauta toca este e o alaúde toca os outros.
-        /// </summary>
+        /// <summary>Canal melódico mais agudo, que fica com a flauta.</summary>
         public int LeadChannel = -1;
     }
 }

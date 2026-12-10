@@ -16,7 +16,6 @@ namespace CantigasDeValhalla.UI
     /// </summary>
     public static class AudioSettingsSlider
     {
-        /// <summary>Nome mostrado no menu de opções, ao lado do slider de volume do mod</summary>
         public const string Label = "Cantigas de Valhalla";
 
         private static Slider _slider;
@@ -24,11 +23,10 @@ namespace CantigasDeValhalla.UI
 
         public static void Build(ValheimAudioSettings audio)
         {
-            // Já existe um slider nosso nesta aba: só atualiza o valor
             if (_slider != null && _slider.GetComponentInParent<ValheimAudioSettings>() == audio)
             {
                 SetSlider(InstrumentConfig.MasterVolume.Value);
-                audio.GetComponentInChildren<RhythmSettingsPanel>(true)?.Reload();
+                audio.GetComponentInChildren<KeySettingsPanel>(true)?.Reload();
                 return;
             }
 
@@ -40,7 +38,6 @@ namespace CantigasDeValhalla.UI
             if (master == null || sfx == null || music == null || musicText == null)
                 throw new InvalidOperationException("sliders de áudio não encontrados");
 
-            // P = painel que contém as três linhas de volume
             Transform panel = CommonAncestor(CommonAncestor(master.transform, sfx.transform), music.transform);
             var layout = panel.GetComponent<LayoutGroup>();
 
@@ -58,8 +55,7 @@ namespace CantigasDeValhalla.UI
 
             if (layout != null)
             {
-                // Layout automático: o jogo posiciona as linhas sozinho (e só calcula isso depois).
-                // Basta duplicar a linha do volume de música e colocar o clone logo abaixo dela.
+                // Com layout automático basta duplicar a linha de música
                 group = new List<Transform> { musicRow };
             }
             else
@@ -73,7 +69,6 @@ namespace CantigasDeValhalla.UI
                     .ToList();
             }
 
-            // Com layout automático o próprio jogo reposiciona; senão, abre espaço e posiciona à mão
             if (layout == null)
             {
                 foreach (Transform below in Children(panel)
@@ -97,7 +92,6 @@ namespace CantigasDeValhalla.UI
                 clones.Add((source, clone));
             }
 
-            // Acha, dentro dos clones, o slider e o texto do valor equivalentes aos de música
             Slider newSlider = null;
             TMP_Text newValue = null;
 
@@ -142,10 +136,10 @@ namespace CantigasDeValhalla.UI
 
             CantigasDeValhallaMod.Verbose($"Slider de volume \"{Label}\" adicionado às configurações de áudio");
 
-            // Logo abaixo do volume do mod: as teclas do ritmo. Se falhar, o slider continua valendo
+            // Logo abaixo do volume do mod: as teclas das notas e do ritmo. Se falhar, o slider continua valendo
             try
             {
-                RhythmSettingsPanel.Build(panel, layout != null, clones.Select(c => c.clone).ToList(), spacing);
+                KeySettingsPanel.Build(panel, layout != null, clones.Select(c => c.clone).ToList(), spacing);
             }
             catch (Exception e)
             {
@@ -153,7 +147,6 @@ namespace CantigasDeValhalla.UI
             }
         }
 
-        /// <summary>Botão Aplicar das configurações: grava o valor</summary>
         public static void Save()
         {
             if (_slider == null)
@@ -163,7 +156,6 @@ namespace CantigasDeValhalla.UI
             InstrumentConfig.LiveMasterVolume = _slider.value;
         }
 
-        /// <summary>Voltar sem aplicar: restaura o valor salvo</summary>
         public static void Revert()
         {
             if (_slider == null)
@@ -184,8 +176,6 @@ namespace CantigasDeValhalla.UI
             if (_valueText != null)
                 _valueText.text = Mathf.Round(value * 100f) + "%";
         }
-
-        // ---- ajudas de hierarquia ----
 
         private static T Field<T>(object target, string name) where T : class
         {
@@ -213,7 +203,6 @@ namespace CantigasDeValhalla.UI
             throw new InvalidOperationException("sem ancestral comum");
         }
 
-        /// <summary>O filho direto de parent que contém target (ou é o próprio target)</summary>
         private static Transform ChildOf(Transform parent, Transform target)
         {
             Transform t = target;
@@ -226,7 +215,6 @@ namespace CantigasDeValhalla.UI
             return t;
         }
 
-        /// <summary>Altura do centro do elemento, em coordenadas do painel (resiste a escala do canvas)</summary>
         private static float CenterY(Transform panel, Transform t)
         {
             Vector3 world = t is RectTransform rect
@@ -262,7 +250,6 @@ namespace CantigasDeValhalla.UI
             }
             catch (Exception e)
             {
-                // Nunca quebra o menu do jogo por causa do slider do mod
                 CantigasDeValhallaMod.Log.LogWarning($"Slider de volume não adicionado: {e.Message}");
             }
         }
@@ -277,11 +264,11 @@ namespace CantigasDeValhalla.UI
 
             try
             {
-                __instance.GetComponentInChildren<RhythmSettingsPanel>(true)?.Save();
+                __instance.GetComponentInChildren<KeySettingsPanel>(true)?.Save();
             }
             catch (Exception e)
             {
-                CantigasDeValhallaMod.Log.LogWarning($"Não consegui salvar as teclas do ritmo: {e.Message}");
+                CantigasDeValhallaMod.Log.LogWarning($"Não consegui salvar as teclas: {e.Message}");
             }
         }
     }

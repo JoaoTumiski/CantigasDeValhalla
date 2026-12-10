@@ -8,10 +8,7 @@ namespace CantigasDeValhalla.Midi
     /// </summary>
     public static class DrumSimplifier
     {
-        /// <summary>
-        /// Percussão General MIDI que vale num tambor: bumbo, caixa, palma e tons.
-        /// Ficam de fora chimbal, pratos, ride, cowbell, pandeiro, maracas etc.
-        /// </summary>
+        /// <summary>Percussão General MIDI aproveitada: bumbo, caixa, palma e tons.</summary>
         private static readonly HashSet<int> KeptPitches = new()
         {
             35, 36,             // bumbo
@@ -22,12 +19,7 @@ namespace CantigasDeValhalla.Midi
         /// <summary>Batidas abaixo disso são "notas fantasma" e não entram</summary>
         private const int MinVelocity = 40;
 
-        /// <summary>
-        /// Marca (true) as notas de percussão que o tambor NÃO deve tocar.
-        /// O índice acompanha MidiSong.Notes.
-        /// </summary>
-        /// <param name="minGapSameSound">segundos mínimos entre duas batidas do mesmo som</param>
-        /// <param name="maxHitsPerSecond">limite de batidas em qualquer janela de 1 segundo</param>
+        /// <summary>Marca as notas que o tambor deve pular; o índice acompanha MidiSong.Notes.</summary>
         public static bool[] BuildSkipMask(
             MidiSong song,
             float minGapSameSound,
@@ -61,7 +53,6 @@ namespace CantigasDeValhalla.Midi
                     && n.Time - last < minGapSameSound)
                     keep = false;
 
-                // Limite de batidas por segundo (janela de 1 s)
                 if (keep)
                 {
                     while (lastSecond.Count > 0 && n.Time - lastSecond.Peek() >= 1f)

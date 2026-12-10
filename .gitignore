@@ -5,7 +5,3 @@ Pacote/
 *.user
 *.blend1
 *.log
-
-# configuração local do Claude Code / MCP
-.mcp.json
-.claude/

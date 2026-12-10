@@ -9,18 +9,13 @@ using CantigasDeValhalla.Config;
 namespace CantigasDeValhalla.Items
 {
     /// <summary>
-    /// Modelos 3D dos instrumentos. O pacote do Unity (Arte/Pacotes/instrumentos_modelos) fica embutido na DLL;
-    /// aqui ele é carregado uma vez e o modelo entra no filho "attach" do item, que é o que o jogo mostra na mão
-    /// e no chão. Todos os níveis de um instrumento usam o mesmo modelo.
-    ///
-    /// O material usa o shader do próprio jogo (copiado do item que serve de base), com a textura do modelo.
-    /// A pose (posição, rotação e tamanho na mão e nas costas) vem de InstrumentConfig, fixa no código.
+    /// Troca o visual da espada base pelo modelo 3D do instrumento (pacote do Unity embutido na DLL) e ajusta a pose
+    /// na mão, nas costas, no chão e no suporte de itens.
     /// </summary>
     public static class ItemModels
     {
         private const string BundleResource = "Modelos/instrumentos_modelos";
 
-        /// <summary>Texturas que o material de base do item traz e que não valem para o nosso modelo</summary>
         private static readonly string[] BaseTextures =
         {
             "_BumpMap", "_MetallicGlossMap", "_EmissionMap", "_ChestTex", "_LegsTex", "_ChestBumpMap", "_LegsBumpMap",
@@ -71,7 +66,6 @@ namespace CantigasDeValhalla.Items
             }
         }
 
-        /// <summary>Troca o visual do item pelo modelo do instrumento. Sem modelo disponível, não mexe em nada.</summary>
         public static void Apply(GameObject itemPrefab, string instrumentId, string modelName)
         {
             if (string.IsNullOrEmpty(modelName))
@@ -100,13 +94,10 @@ namespace CantigasDeValhalla.Items
             foreach (var filter in attach.GetComponents<MeshFilter>()) UnityEngine.Object.DestroyImmediate(filter);
             for (int i = attach.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(attach.GetChild(i).gameObject);
 
-            // Na mão
             GameObject instance = BuildInstance(model, modelName, attach, baseMaterial);
             ApplyPose(instance.transform, instrumentId, back: false);
 
-            // Nas costas (quando o jogador guarda o instrumento). O jogo procura "attach_back" ANTES de "attach",
-            // então ele precisa vir primeiro entre os filhos do item. Fica desativado: serve só de molde para o
-            // jogo copiar, e o item no chão continua com o visual normal.
+            // O jogo procura "attach_back" antes de "attach", então ele vem como primeiro filho. Desativado: é só molde.
             var backRoot = new GameObject("attach_back");
             backRoot.transform.SetParent(itemPrefab.transform, false);
             backRoot.transform.SetSiblingIndex(0);
@@ -116,7 +107,6 @@ namespace CantigasDeValhalla.Items
             ApplyPose(backInstance.transform, instrumentId, back: true);
             _modelNames[instrumentId] = modelName;
 
-            // O tambor guardado leva a baqueta junto, no mesmo molde, com pose própria
             if (instrumentId == "Drum")
                 AddBackStick(backRoot.transform, baseMaterial);
 
@@ -124,16 +114,124 @@ namespace CantigasDeValhalla.Items
 
             AddDropCollider(itemPrefab, attach);
 
-            // Como o corpo segura (postura), em que ponto das costas fica e o ícone
             var shared = itemPrefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared;
             if (shared != null)
             {
                 ApplyHolding(shared, instrumentId);
                 ApplyIcon(shared, instrumentId);
+                ApplyStandOffsets(shared, attach, instance.transform, instrumentId);
             }
         }
 
-        /// <summary>Nome do modelo da baqueta (na mão ela é posta por DrumStickPatch; nas costas, aqui)</summary>
+        /// <summary>
+        /// O suporte de itens soma m_itemStandOffsets ao giro que o item tem na mão. Aqui a pose da mão é desfeita e
+        /// entra a orientação natural do modelo (comprimento para cima) mais o ajuste de InstrumentConfig.
+        /// </summary>
+        private static void ApplyStandOffsets(
+            ItemDrop.ItemData.SharedData shared, Transform attach, Transform model, string instrumentId)
+        {
+            Quaternion attachRotation = attach.localRotation;
+            Quaternion inversePose = Quaternion.Inverse(model.localRotation);
+            Quaternion align = AlignLongAxisUp(model);
+
+            var offsets = new List<ItemStand.OrientationSettings>();
+
+            void Add(ItemStand.Orientation orientation, string text)
+            {
+                if (!TryParsePose(text, out Vector3 move, out Vector3 turn, out float scale))
+                {
+                    CantigasDeValhallaMod.Log.LogWarning($"Ajuste de suporte do {instrumentId} inválido: uso o padrão");
+                    move = Vector3.zero;
+                    turn = Vector3.zero;
+                    scale = 1f;
+                }
+
+                Quaternion wanted = Quaternion.Euler(turn) * align;
+
+                // O jogo calcula: giro do "attach" * m_rotation; por baixo o modelo ainda leva a pose da mão
+                Quaternion offset = Quaternion.Inverse(attachRotation) * wanted * inversePose;
+
+                // A origem do modelo vai para o ponto do suporte, mais o ajuste
+                Vector3 poseOffset = (attachRotation * offset) * (Vector3.Scale(attach.localScale, model.localPosition) * scale);
+
+                offsets.Add(new ItemStand.OrientationSettings
+                {
+                    m_position = move - attach.localPosition - poseOffset,
+                    m_rotation = offset.eulerAngles,
+                    m_scale = Vector3.one * scale, // 1 = mesmo tamanho da mão
+                    m_orientations = orientation
+                });
+            }
+
+            Add(ItemStand.Orientation.Vertical, InstrumentConfig.StandVertical(instrumentId)?.Value);
+            Add(ItemStand.Orientation.Horizontal, InstrumentConfig.StandHorizontal(instrumentId)?.Value);
+
+            shared.m_itemStandOffsets = offsets;
+        }
+
+        /// <summary>Põe para cima o eixo mais longo do modelo; os mais arredondados (tambor, orbe) não giram.</summary>
+        private static Quaternion AlignLongAxisUp(Transform model)
+        {
+            Bounds bounds = default;
+            bool first = true;
+
+            foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh == null)
+                    continue;
+
+                Bounds mesh = filter.sharedMesh.bounds;
+                Matrix4x4 toModel = model.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3(
+                        (i & 1) == 0 ? -1f : 1f,
+                        (i & 2) == 0 ? -1f : 1f,
+                        (i & 4) == 0 ? -1f : 1f);
+
+                    Vector3 point = toModel.MultiplyPoint3x4(mesh.center + Vector3.Scale(mesh.extents, corner));
+
+                    if (first)
+                    {
+                        bounds = new Bounds(point, Vector3.zero);
+                        first = false;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(point);
+                    }
+                }
+            }
+
+            if (first)
+                return Quaternion.identity;
+
+            Vector3 size = bounds.size;
+
+            Vector3 longAxis = Vector3.up;
+            float longest = size.y;
+            float second = Mathf.Max(size.x, size.z);
+
+            if (size.x >= size.y && size.x >= size.z)
+            {
+                longAxis = Vector3.right;
+                longest = size.x;
+                second = Mathf.Max(size.y, size.z);
+            }
+            else if (size.z >= size.y && size.z >= size.x)
+            {
+                longAxis = Vector3.forward;
+                longest = size.z;
+                second = Mathf.Max(size.x, size.y);
+            }
+
+            if (longAxis == Vector3.up || longest < second * 1.5f)
+                return Quaternion.identity;
+
+            return Quaternion.FromToRotation(longAxis, Vector3.up);
+        }
+
         public const string StickModelName = "Cantigas_Modelo_Baqueta";
 
         private static void AddBackStick(Transform backRoot, Material baseMaterial)
@@ -147,12 +245,7 @@ namespace CantigasDeValhalla.Items
             _modelNames["Stick"] = StickModelName;
         }
 
-        /// <summary>
-        /// O item largado no chão se apoia na colisão dele. A da espada (o item base) ficava num filho do "attach"
-        /// (Viking_Sword), que a troca de visual apaga; sem colisão o item atravessa o chão e cai no vazio. Aqui põe uma
-        /// caixa do tamanho do modelo (como ele aparece no chão, com a pose da mão) na raiz do item. Na mão o jogo
-        /// copia só o "attach", sem a raiz, então esta colisão não atrapalha o personagem.
-        /// </summary>
+        /// <summary>A colisão da espada some com o visual dela, e sem colisão o item largado atravessa o chão.</summary>
         private static void AddDropCollider(GameObject itemPrefab, Transform attach)
         {
             if (itemPrefab.GetComponent<Collider>() != null)
@@ -190,7 +283,6 @@ namespace CantigasDeValhalla.Items
                 }
             }
 
-            // Sem malha para medir: uma caixa pequena ainda segura o item no chão
             Vector3 size = first ? new Vector3(0.3f, 0.3f, 0.3f) : Vector3.Max(bounds.size, new Vector3(0.12f, 0.12f, 0.12f));
             Vector3 center = first ? Vector3.zero : bounds.center;
 
@@ -199,11 +291,7 @@ namespace CantigasDeValhalla.Items
             box.size = size;
         }
 
-        /// <summary>
-        /// Material da malha do item base (a espada), que usa o shader opaco dos itens do jogo. Os efeitos do item
-        /// (brilho de melhoria, rastro) têm material de partículas, translúcido: esses ficam de fora, senão o
-        /// instrumento sai claro e transparente.
-        /// </summary>
+        /// <summary>Material opaco do item base; os de partículas deixariam o modelo transparente.</summary>
         private static Material FindBaseMaterial(GameObject itemPrefab)
         {
             foreach (var renderer in itemPrefab.GetComponentsInChildren<MeshRenderer>(true))
@@ -219,12 +307,10 @@ namespace CantigasDeValhalla.Items
                 }
             }
 
-            // Reserva: o shader dos itens do jogo, direto pelo nome
             Shader creature = Shader.Find("Custom/Creature");
             return creature != null ? new Material(creature) : null;
         }
 
-        /// <summary>Material do jogo (mesmo shader do item base) com a textura do nosso modelo</summary>
         private static Material MakeMaterial(Material baseMaterial, Material ours)
         {
             var material = new Material(baseMaterial) { name = ours != null ? ours.name : "Cantigas_Material" };
@@ -238,8 +324,7 @@ namespace CantigasDeValhalla.Items
             if (ours != null && ours.mainTexture != null)
                 material.mainTexture = ours.mainTexture;
 
-            // Recursos do shader dos itens que dependem das texturas da espada (metálico, normal, estilos de pintura):
-            // sem essas texturas, ficam desligados para o alaúde mostrar só a própria cor
+            // Recursos que dependem das texturas da espada ficam desligados
             foreach (string keyword in new[] { "_METALLICGLOSSMAP", "_NORMALMAP", "_USESTYLES_ON", "_EMISSION" })
                 material.DisableKeyword(keyword);
 
@@ -254,8 +339,7 @@ namespace CantigasDeValhalla.Items
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
             if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", 0.1f);
 
-            // Peça com mapa de brilho no pacote (as runas do Conjurador de Canto): acende. A intensidade é animada depois
-            // por Playback.RuneGlow; aqui só liga a emissão com a luz de partida
+            // Peças com mapa de brilho (runas); a pulsação fica em RuneGlow
             Texture glow = ours != null && ours.HasProperty("_EmissionMap") ? ours.GetTexture("_EmissionMap") : null;
             if (glow != null && material.HasProperty("_EmissionMap") && material.HasProperty("_EmissionColor"))
             {
@@ -267,10 +351,6 @@ namespace CantigasDeValhalla.Items
             return material;
         }
 
-        /// <summary>
-        /// Ícone do item (inventário, barra de atalhos, receitas): o PNG "Cantigas_&lt;instrumento&gt;" de Arte/Icones.
-        /// Todos os níveis do instrumento usam o mesmo. Sem o arquivo, fica o ícone do item base.
-        /// </summary>
         private static void ApplyIcon(ItemDrop.ItemData.SharedData shared, string instrumentId)
         {
             Sprite icon = UI.IconLibrary.Get("Cantigas_" + instrumentId);
@@ -280,11 +360,7 @@ namespace CantigasDeValhalla.Items
 
         private static Material _baseMaterial;
 
-        /// <summary>
-        /// Modelo extra que não é o item em si (a baqueta do tambor), pendurado em qualquer ponto (a mão do personagem).
-        /// Usa o mesmo material do jogo dos itens. <paramref name="poseKey"/> escolhe a pose.
-        /// Devolve null se o pacote ou o material ainda não estiverem prontos.
-        /// </summary>
+        /// <summary>Modelo extra preso a um ponto qualquer (a baqueta). Null se o pacote não estiver pronto.</summary>
         public static GameObject CreateExtra(string modelName, string poseKey, Transform parent)
         {
             GameObject model = Prefab(modelName);
@@ -305,11 +381,9 @@ namespace CantigasDeValhalla.Items
             instance.name = modelName;
             SetLayer(instance, parent.gameObject.layer);
 
-            // Peças "Gira" e "Flutua" do modelo se movem por código (ver ModelAnimator)
             if (Playback.ModelAnimator.HasAnimatedParts(instance.transform))
                 instance.AddComponent<Playback.ModelAnimator>();
 
-            // Peças com mapa de brilho (runas) pulsam e acendem uma luz suave (ver RuneGlow)
             if (Playback.RuneGlow.HasGlowingParts(instance.transform))
                 instance.AddComponent<Playback.RuneGlow>();
 
@@ -327,13 +401,7 @@ namespace CantigasDeValhalla.Items
             return instance;
         }
 
-        // ---- como segura (postura do corpo) e onde fica nas costas ----
-
-        /// <summary>
-        /// Postura que o personagem usa com o item na mão (Torch, Staves, FishingRod, Crossbow...) e o tipo de item
-        /// que decide em que ponto das costas ele aparece quando é guardado (Bow, TwoHandedWeapon, Tool,
-        /// OneHandedWeapon, Torch, Attach_Atgeir). O segundo só mexe nas costas: o comportamento do item não muda.
-        /// </summary>
+        /// <summary>Postura com o item na mão e ponto das costas onde ele aparece guardado (só visual).</summary>
         private static void ApplyHolding(ItemDrop.ItemData.SharedData shared, string instrumentId)
         {
             string hold = InstrumentConfig.ModelHold(instrumentId)?.Value;
@@ -355,8 +423,6 @@ namespace CantigasDeValhalla.Items
             foreach (Transform child in go.transform)
                 SetLayer(child.gameObject, layer);
         }
-
-        // ---- pose (posição, rotação e tamanho na mão e nas costas) ----
 
         /// <summary>"px py pz rx ry rz escala" (metros, graus), como definido em InstrumentConfig</summary>
         private static bool TryParsePose(string text, out Vector3 position, out Vector3 rotation, out float scale)
@@ -399,11 +465,7 @@ namespace CantigasDeValhalla.Items
             model.localScale = Vector3.one * scale;
         }
 
-        /// <summary>
-        /// A cópia do modelo que está agora na mão do jogador dado (padrão: o local; não a das costas), ou null se não houver.
-        /// Serve para prender coisas ao modelo (o efeito que sai da orbe do Conjurador) e também para saber, em outro
-        /// computador, que aquele jogador está com o Conjurador na mão.
-        /// </summary>
+        /// <summary>Modelo que está na mão do jogador (não o das costas), ou null.</summary>
         public static Transform FindLiveModel(string instrumentId, Player player = null)
         {
             player ??= Player.m_localPlayer;

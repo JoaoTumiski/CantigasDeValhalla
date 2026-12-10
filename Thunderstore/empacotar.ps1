@@ -23,12 +23,14 @@ $itens["README.md"] = Join-Path $raiz "README.md"
 $itens["CHANGELOG.md"] = Join-Path $raiz "CHANGELOG.md"
 $itens["LICENSE"] = Join-Path $raiz "LICENSE"
 $itens["LICENSE-ASSETS.md"] = Join-Path $raiz "LICENSE-ASSETS.md"
-$itens["CantigasDeValhalla.dll"] = $dll
+# O gerenciador de mods junta numa pasta só tudo o que fica fora de "plugins/".
+# Dentro dela a estrutura é mantida, e o mod precisa de Audio/<instrumento>/ ao lado da DLL.
+$itens["plugins/CantigasDeValhalla.dll"] = $dll
 
 $samples = Join-Path $raiz "Samples"
 foreach ($f in Get-ChildItem $samples -Recurse -File -Filter *.wav) {
     $rel = $f.FullName.Substring($samples.Length + 1).Replace("\", "/")
-    $itens["Audio/$rel"] = $f.FullName
+    $itens["plugins/Audio/$rel"] = $f.FullName
 }
 
 $zip = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Corrige os instrumentos sem som quando o mod é instalado pelo gerenciador de mods.
+- Página do mod mais curta, com os detalhes na Wiki.
+
 ## 1.0.0
 
 Primeira versão pública.
@@ -10,4 +15,4 @@ Primeira versão pública.
 - Habilidade Bardo.
 - Banda para conjurar em grupo e Juntar-se a quem está tocando.
 - Conjurador de Canto: orbe que toca qualquer música por completo, para ouvir.
-- Opções em Configurações → Áudio: volume "Cantigas de Valhalla" e teclas do ritmo.
+- Opções em Configurações → Áudio: volume "Cantigas de Valhalla", teclas das notas e teclas do ritmo.

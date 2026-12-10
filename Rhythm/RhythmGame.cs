@@ -15,10 +15,8 @@ namespace CantigasDeValhalla.Rhythm
     /// </summary>
     public static class RhythmGame
     {
-        /// <summary>Segundos de contagem regressiva antes da primeira nota</summary>
         private const float CountdownSeconds = 3f;
 
-        /// <summary>Segundos depois da última nota até a música acabar</summary>
         private const float EndPadding = 1.5f;
 
         private static Coroutine _routine;
@@ -26,10 +24,7 @@ namespace CantigasDeValhalla.Rhythm
 
         public static bool IsActive => _routine != null;
 
-        /// <summary>
-        /// Sessão de grupo em andamento: quem é o anfitrião (0 = tocando sozinho) e se o bônus já foi entregue.
-        /// Serve para encerrar quem toca quando o anfitrião sai antes dos 20 s.
-        /// </summary>
+        /// <summary>Anfitrião da sessão de grupo (0 = tocando sozinho).</summary>
         public static long SessionHostId { get; private set; }
 
         public static bool CastDone { get; private set; }
@@ -39,10 +34,7 @@ namespace CantigasDeValhalla.Rhythm
 
         private static bool _isSessionHost;
 
-        /// <param name="startZnetTime">
-        /// Sessão de grupo: hora do mundo (ZNet) em que a música começa, igual para todos. 0 = tocar sozinho,
-        /// com contagem própria.
-        /// </param>
+        // startZnetTime: hora do mundo em que o grupo começa (0 = sozinho)
         public static void Start(
             Player player,
             string instrumentId,
@@ -52,7 +44,6 @@ namespace CantigasDeValhalla.Rhythm
             bool isSessionHost = false,
             int sessionMembers = 1)
         {
-            // Música em espera não começa (a roda já a mostra como indisponível; isto é só uma garantia)
             if (Bard.BardBonuses.CooldownRemaining(player, song.Name) > 0f)
                 return;
 
@@ -90,7 +81,7 @@ namespace CantigasDeValhalla.Rhythm
                 CantigasDeValhallaMod.Instance.StopCoroutine(_routine);
                 _routine = null;
 
-                // Parado por fora (roda, troca de modo): o anfitrião também encerra a sessão antes do bônus
+                // Interrompido por fora: o anfitrião encerra a sessão
                 if (_isSessionHost && !CastDone && Player.m_localPlayer != null)
                     Bard.Lobby.SendAbort(Player.m_localPlayer);
 
@@ -105,11 +96,6 @@ namespace CantigasDeValhalla.Rhythm
             }
         }
 
-        /// <summary>
-        /// Texto sob o título: só o que o jogador precisa saber, a porcentagem de acertos.
-        /// Enquanto a música está sendo conjurada mostra também quantos segundos faltam.
-        /// O bônus é uma consequência calculada por fora e aparece só no fim, na mensagem do jogo.
-        /// </summary>
         private static string BuildStatus(int hits, int judged, float clock, float castTime, bool castDone)
         {
             string accuracy = judged > 0 ? $"Acertos {Mathf.RoundToInt(100f * hits / judged)}%" : "Acertos --";
@@ -128,10 +114,8 @@ namespace CantigasDeValhalla.Rhythm
             List<ChartNote> chart,
             float countdownSeconds)
         {
-            // Quanto antes ou depois da nota o aperto ainda conta como acerto
             float window = InstrumentConfig.RhythmHitWindow.Value;
 
-            // Poucas teclas, estilo Guitar Hero: as primeiras LaneCount de Rhythm.Key1..Key5
             int laneCount = Bard.BardBalance.LaneCount(player);
             var keys = new KeyCode[laneCount];
             var keyNames = new string[laneCount];
@@ -150,18 +134,16 @@ namespace CantigasDeValhalla.Rhythm
             float clockStart = Time.time + countdownSeconds;
             float endTime = chart[chart.Count - 1].Time + EndPadding;
 
-            int unresolved = 0; // primeira nota ainda sem acerto nem erro
+            int unresolved = 0;
             int hits = 0;
             int misses = 0;
             bool finished = false;
 
-            // O bônus é concedido depois de alguns segundos de música (e não só no fim)
             float castTime = Mathf.Min(InstrumentConfig.RhythmCastSeconds.Value, chart[chart.Count - 1].Time);
             bool castDone = false;
 
             while (true)
             {
-                // Sai ao trocar de item, morrer ou apertar Backspace
                 if (player == null
                     || player != Player.m_localPlayer
                     || InstrumentRegistry.GetHeldInstrumentId(player) != instrumentId
@@ -171,7 +153,6 @@ namespace CantigasDeValhalla.Rhythm
                 float clock = Time.time - clockStart;
                 float judged = clock - InstrumentConfig.RhythmOffset.Value;
 
-                // Teclas: acha a nota mais próxima da pista dentro da janela de acerto
                 for (int lane = 0; lane < keys.Length; lane++)
                 {
                     if (!UnityEngine.Input.GetKeyDown(keys[lane]))
@@ -196,7 +177,7 @@ namespace CantigasDeValhalla.Rhythm
 
                     if (best == null)
                     {
-                        _hud.EmptyPress(lane); // sem nota agora: silêncio
+                        _hud.EmptyPress(lane);
                         continue;
                     }
 
@@ -208,7 +189,6 @@ namespace CantigasDeValhalla.Rhythm
                     InstrumentNoteNetwork.Send(player, instrumentId, best.Note, best.OctaveUp, best.Volume);
                 }
 
-                // Notas que passaram da janela sem ninguém apertar: perdidas (ficam mudas)
                 while (unresolved < chart.Count
                        && (chart[unresolved].Hit || chart[unresolved].Time + window < judged))
                 {
@@ -223,7 +203,6 @@ namespace CantigasDeValhalla.Rhythm
 
                 int judgedNotes = hits + misses;
 
-                // Fim da conjuração: a força do bônus vem da porcentagem de acertos até agora
                 if (!castDone && clock >= castTime)
                 {
                     castDone = true;
@@ -240,11 +219,8 @@ namespace CantigasDeValhalla.Rhythm
                         + $"| força do bônus {Mathf.RoundToInt(strength * 100f)}%"
                     );
 
-                    // Dá o bônus (com o efeito de amuleto), se a música tiver um e não estiver em espera.
-                    // Quando dá, a mensagem "Conjurado!" com os bônus aparece no meio da tela (ver BardGroup).
                     Bard.GrantResult result = Bard.BardBonuses.Grant(player, instrumentId, song.Name, strength, SessionMembers);
 
-                    // Quando não dá, o meio da tela diz o porquê (a espera de cada música se vê na roda)
                     switch (result)
                     {
                         case Bard.GrantResult.OnCooldown:

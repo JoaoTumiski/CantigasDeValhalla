@@ -6,10 +6,8 @@ namespace CantigasDeValhalla.Items
 {
     public static class FluteItem
     {
-        /// <summary>Identificador do instrumento (notas, bancos de som, músicas)</summary>
         public const string InstrumentId = "Flute";
 
-        /// <summary>Nome do item no jogo, com o prefixo do mod para não colidir com outros mods</summary>
         public const string InternalName = "Cantigas_Flute";
         public const string DisplayName = "Flauta";
 

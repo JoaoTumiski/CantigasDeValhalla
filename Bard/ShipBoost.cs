@@ -4,14 +4,8 @@ using UnityEngine;
 namespace CantigasDeValhalla.Bard
 {
     /// <summary>
-    /// Bônus de barco (Remando para o Norte): mais força de remo e de vela.
-    ///
-    /// Quem calcula a física do barco é o "dono" dele, que NÃO é necessariamente quem está pilotando
-    /// (o dono só muda quando ele sai do barco). Por isso o bônus não fica no jogador: o barco guarda
-    /// nos próprios dados (que valem para qualquer dono) quanto de bônus tem e até quando.
-    ///
-    /// - Quem tem o efeito e está a bordo avisa o barco (Tick, a cada segundo).
-    /// - O dono do barco grava o aviso e usa o bônus na física.
+    /// Bônus de barco. A física é calculada pelo dono do barco, que nem sempre é quem pilota, então o bônus fica
+    /// gravado nos dados do próprio barco.
     /// </summary>
     public static class ShipBoost
     {
@@ -22,7 +16,6 @@ namespace CantigasDeValhalla.Bard
 
         private static float _lastTick = float.NegativeInfinity;
 
-        /// <summary>Registra o aviso no barco (chamado quando o barco nasce)</summary>
         public static void RegisterRpc(Ship ship)
         {
             ZNetView nview = ship.GetComponent<ZNetView>();
@@ -56,7 +49,6 @@ namespace CantigasDeValhalla.Bard
 
             if (currentActive && currentFraction > fraction)
             {
-                // já tem um bônus mais forte: só garante o prazo
                 zdo.Set(UntilKey, System.Math.Max(currentUntil, newUntil));
                 return;
             }
@@ -65,7 +57,6 @@ namespace CantigasDeValhalla.Bard
             zdo.Set(UntilKey, System.Math.Max(currentUntil, newUntil));
         }
 
-        /// <summary>Quanto de bônus o barco tem agora (0 = nenhum)</summary>
         public static float Fraction(Ship ship)
         {
             ZNetView nview = ship.GetComponent<ZNetView>();
@@ -87,10 +78,6 @@ namespace CantigasDeValhalla.Bard
             return Mathf.Max(0f, (float)(nview.GetZDO().GetLong(UntilKey, 0L) - ZNet.instance.GetTimeSeconds()));
         }
 
-        /// <summary>
-        /// Chamado a cada quadro pelo jogador local; age uma vez por segundo. Se eu tenho o efeito de barco
-        /// e estou a bordo, garante que o barco guarde o bônus (também vale se eu embarquei depois de conjurar).
-        /// </summary>
         public static void Tick(Player local)
         {
             if (Time.time - _lastTick < 1f)
@@ -110,7 +97,6 @@ namespace CantigasDeValhalla.Bard
             if (remaining <= 1f)
                 return;
 
-            // Já está bom: não manda o aviso todo segundo
             if (Fraction(ship) >= effect.m_boatForce - 0.001f && RemainingSeconds(ship) >= remaining - 3f)
                 return;
 
@@ -122,10 +108,6 @@ namespace CantigasDeValhalla.Bard
 
         private static readonly System.Collections.Generic.Dictionary<int, float> _nextSpeedLog = new();
 
-        /// <summary>
-        /// Registro para validar o barco: a cada 5 s, no computador do dono, a velocidade do barco em movimento
-        /// e o bônus que ele tem naquele momento. Dá para comparar com e sem bônus.
-        /// </summary>
         public static void LogSpeed(Ship ship, float fraction)
         {
             int id = ship.GetInstanceID();
@@ -143,17 +125,12 @@ namespace CantigasDeValhalla.Bard
         }
     }
 
-    /// <summary>O barco registra o aviso do bônus quando nasce</summary>
     [HarmonyPatch(typeof(Ship), "Awake")]
     public static class ShipBoostRegisterPatch
     {
         private static void Postfix(Ship __instance) => ShipBoost.RegisterRpc(__instance);
     }
 
-    /// <summary>
-    /// Na física do barco (que roda no computador do dono), aumenta a força de remo e de vela
-    /// enquanto o barco tem bônus, e devolve os valores no fim.
-    /// </summary>
     [HarmonyPatch(typeof(Ship), nameof(Ship.CustomFixedUpdate))]
     public static class ShipBoostPhysicsPatch
     {

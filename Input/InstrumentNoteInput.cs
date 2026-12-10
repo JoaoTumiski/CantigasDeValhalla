@@ -16,13 +16,13 @@ namespace CantigasDeValhalla.Input
             if (Rhythm.RhythmGame.IsActive)
                 return;
 
-            // Não toca nota enquanto o jogador digita ou está em menu
             if (IsUiBlockingInput())
                 return;
 
-            // Instrumento atual (ID canônico, qualquer nível); ignora espada, machado, etc.
             string instrumentId = InstrumentRegistry.GetHeldInstrumentId(player);
-            if (instrumentId == null)
+
+            // O Conjurador de Canto não toca livre: só toca músicas, pela roda
+            if (instrumentId == null || instrumentId == InstrumentRegistry.ConjurerId)
                 return;
 
             bool octaveUp =
@@ -61,29 +61,22 @@ namespace CantigasDeValhalla.Input
         )
         {
             if (!UnityEngine.Input.GetKeyDown(key))
-            return;
+                return;
 
-            // A banda de debug soa como flauta + alaúde + tambor
-            foreach (string voice in InstrumentRegistry.Voices(instrumentId))
-            {
-                // Playback local
-                Playback.InstrumentPlayback.OnLocalNote(
-                    player,
-                    voice,
-                    note,
-                    octaveUp
-                );
+            Playback.InstrumentPlayback.OnLocalNote(
+                player,
+                instrumentId,
+                note,
+                octaveUp
+            );
 
-                // Multiplayer
-                InstrumentNoteNetwork.Send(
-                    player,
-                    voice,
-                    note,
-                    octaveUp
-                );
-            }
+            InstrumentNoteNetwork.Send(
+                player,
+                instrumentId,
+                note,
+                octaveUp
+            );
 
-            // Log apenas para debug
             CantigasDeValhallaMod.Verbose(
                 $"Input | {instrumentId} | Nota {note} | Oitava {(octaveUp ? "Alta" : "Base")}"
             );

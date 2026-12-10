@@ -6,10 +6,8 @@ namespace CantigasDeValhalla.Items
 {
     public static class DrumItem
     {
-        /// <summary>Identificador do instrumento (notas, bancos de som, músicas)</summary>
         public const string InstrumentId = "Drum";
 
-        /// <summary>Nome do item no jogo, com o prefixo do mod para não colidir com outros mods</summary>
         public const string InternalName = "Cantigas_Drum";
         public const string DisplayName = "Tambor";
 

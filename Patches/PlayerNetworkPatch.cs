@@ -11,7 +11,6 @@ namespace CantigasDeValhalla.Patches
             if (znv == null)
                 return;
 
-            // TODOS os players registram o listener
             Network.InstrumentNoteNetwork.Register(znv);
         }
     }

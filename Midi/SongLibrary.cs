@@ -6,13 +6,7 @@ using System.Reflection;
 
 namespace CantigasDeValhalla.Midi
 {
-    /// <summary>
-    /// Músicas disponíveis na roda: as que vêm dentro do mod (embutidas na DLL)
-    /// e, opcionalmente, qualquer .mid na pasta Songs ao lado da DLL do mod
-    ///
-    /// Uma música na raiz de Songs/ toca em qualquer instrumento.
-    /// Uma música em Songs/Lute/, Songs/Flute/ ou Songs/Drum/ é exclusiva desse instrumento.
-    /// </summary>
+    /// <summary>Músicas embutidas no mod e os .mid da pasta Songs (nas subpastas, exclusivas do instrumento).</summary>
     public static class SongLibrary
     {
         private const string ResourcePrefix = "Songs/";
@@ -26,10 +20,8 @@ namespace CantigasDeValhalla.Midi
 
         public class SongEntry
         {
-            /// <summary>Nome exibido na roda (sem "_" nem extensão)</summary>
             public string Name;
 
-            /// <summary>Chave única: nome do recurso embutido ou caminho do arquivo</summary>
             public string Key;
 
             public bool IsBuiltIn;
@@ -42,7 +34,6 @@ namespace CantigasDeValhalla.Midi
         {
             var entries = new List<SongEntry>();
 
-            // Embutidas no mod
             foreach (string resource in Assembly.GetExecutingAssembly().GetManifestResourceNames()
                          .Where(r => r.StartsWith(ResourcePrefix, StringComparison.Ordinal))
                          .OrderBy(r => r, StringComparer.OrdinalIgnoreCase))
@@ -58,7 +49,6 @@ namespace CantigasDeValhalla.Midi
                 });
             }
 
-            // Extras do jogador
             Directory.CreateDirectory(Folder);
 
             foreach (string file in Directory.GetFiles(Folder, "*.*", SearchOption.AllDirectories)
@@ -82,10 +72,7 @@ namespace CantigasDeValhalla.Midi
 
         private static readonly Dictionary<string, string> _hashes = new();
 
-        /// <summary>
-        /// "Impressão digital" da música: o mesmo arquivo (e a mesma pasta de instrumento) dá o mesmo código em
-        /// qualquer computador, mesmo com nome diferente. É assim que dois jogadores sabem que têm a mesma música.
-        /// </summary>
+        /// <summary>Hash do arquivo e da pasta de instrumento, para dois jogadores saberem que têm a mesma música.</summary>
         public static string HashOf(SongEntry entry)
         {
             if (_hashes.TryGetValue(entry.Key, out string cached))
@@ -108,7 +95,6 @@ namespace CantigasDeValhalla.Midi
         {
             using var sha = System.Security.Cryptography.SHA1.Create();
 
-            // A pasta de instrumento muda quem toca a música, então entra na conta
             byte[] tag = System.Text.Encoding.UTF8.GetBytes("|" + (instrument ?? ""));
             byte[] all = new byte[data.Length + tag.Length];
             Buffer.BlockCopy(data, 0, all, 0, data.Length);
@@ -117,7 +103,6 @@ namespace CantigasDeValhalla.Midi
             return BitConverter.ToString(sha.ComputeHash(all), 0, 8).Replace("-", "");
         }
 
-        /// <summary>Procura, entre as músicas que eu tenho (do mod ou da pasta Songs), a que tem este código</summary>
         public static MidiSong FindByHash(string hash)
         {
             if (string.IsNullOrEmpty(hash))
@@ -146,7 +131,6 @@ namespace CantigasDeValhalla.Midi
             {
                 byte[] data = ReadBytes(entry);
 
-                // Sem percussão no arquivo, o tambor simplesmente não toca essa música (a roda não a mostra)
                 var song = MidiParser.Parse(data, entry.Name);
                 song.Instrument = entry.Instrument;
                 song.CuratedPercussion = entry.IsBuiltIn;

@@ -1,12 +1,10 @@
 using UnityEngine;
 using CantigasDeValhalla.Playback;
 
-
 namespace CantigasDeValhalla.Network
 {
     public static class InstrumentNoteNetwork
     {
-        // v2: o RPC leva também a força da nota (0..1)
         private const string RPC_Note = "Cantigas_Note2";
 
         public static void Register(ZNetView znv)
@@ -14,8 +12,7 @@ namespace CantigasDeValhalla.Network
             if (znv == null || !znv.IsValid())
                 return;
 
-            // Cada Player registra o próprio listener, então o handler
-            // sabe QUEM tocou (e o som sai da posição certa)
+            // Cada Player registra o próprio listener, assim se sabe quem tocou
             var owner = znv.GetComponent<Player>();
 
             znv.Register<string, int, bool, float>(
@@ -24,21 +21,17 @@ namespace CantigasDeValhalla.Network
                     OnNote(owner, sender, instrumentId, note, octaveUp, volume)
             );
 
-            // Aviso de que este jogador conjurou uma música: quem está por perto entra no bônus
             znv.Register<string, string, float, int, int>(
                 RPC_Cast,
                 (sender, songName, instrumentId, strength, level, skill) =>
                     OnCast(owner, sender, songName, instrumentId, strength, level, skill)
             );
 
-            // Banda: abrir, entrar, sair, iniciar e cancelar
             Bard.Lobby.Register(znv, owner);
 
-            // Aviso de "estou tocando esta música" (para outros se juntarem no modo Ouvir)
             Midi.ListenTogether.Register(znv, owner);
         }
 
-        // Registro para validar o multiplayer: uma linha a cada 10 s por jogador, com quantas notas chegaram
         private static readonly System.Collections.Generic.Dictionary<int, (float time, int count)> _remoteNoteLog = new();
 
         private static void LogRemoteNote(Player owner, string instrumentId)
@@ -62,7 +55,6 @@ namespace CantigasDeValhalla.Network
             _remoteNoteLog[id] = state;
         }
 
-        // Conjuração: música, instrumento, força (0..1) e nível do instrumento
         private const string RPC_Cast = "Cantigas_Cast";
 
         public static void SendCast(

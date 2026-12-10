@@ -9,11 +9,7 @@ using CantigasDeValhalla.Playback;
 
 namespace CantigasDeValhalla.Midi
 {
-    /// <summary>
-    /// Toca um MidiSong com o instrumento equipado pelo jogador local.
-    /// Cada nota passa pelo mesmo caminho das teclas (local + rede).
-    /// Repete em loop até o jogador parar, trocar de item ou morrer.
-    /// </summary>
+    /// <summary>Modo Ouvir: toca a música em loop com o instrumento da mão, pelo mesmo caminho das teclas.</summary>
     public static class SongPlayer
     {
         // Evita travar o jogo / lotar a rede com acordes ou trechos muito densos
@@ -26,11 +22,7 @@ namespace CantigasDeValhalla.Midi
 
         public static bool IsPlaying => _routine != null;
 
-        /// <summary>
-        /// Toca a música. Para entrar na música de outro jogador (modo Ouvir), passe a hora do mundo em que ela
-        /// começou (<paramref name="originZnetTime"/>) e quem toca (<paramref name="follow"/>): começa no ponto
-        /// em que ela está, e para sozinho se a pessoa ficar longe demais.
-        /// </summary>
+        /// <summary>Com originZnetTime e follow, entra na música de outro jogador no ponto em que ela está.</summary>
         public static void Play(
             Player player,
             string instrumentId,
@@ -70,16 +62,13 @@ namespace CantigasDeValhalla.Midi
             float start = Time.time;
             int index = 0;
 
-            // Hora do mundo em que a música estava no segundo 0; quem se junta usa a de quem já tocava
             double origin = originZnetTime > 0 ? originZnetTime : ZNet.instance.GetTimeSeconds();
             float nextAnnounce = Time.time;
             var notes = song.Notes;
             var playedThisFrame = new HashSet<int>();
 
-            // Instrumentos que soam juntos (a banda de debug tem 3, os demais 1)
             string[] voices = InstrumentRegistry.Voices(instrumentId);
 
-            // Música exclusiva de um instrumento: só essa voz toca (inclusive na banda)
             if (song.Instrument != null)
                 voices = voices.Where(v => v == song.Instrument).ToArray();
 
@@ -89,8 +78,6 @@ namespace CantigasDeValhalla.Midi
                 yield break;
             }
 
-            // Bateria de MIDI de fora: marca as batidas que o tambor pula (versão de tambor de guerra).
-            // As músicas do mod já vêm prontas e não passam por aqui.
             bool[] drumSkip = null;
             if (voices.Contains("Drum")
                 && !song.CuratedPercussion)
@@ -107,7 +94,6 @@ namespace CantigasDeValhalla.Midi
                 );
             }
 
-            // Juntando-se a alguém: começa no ponto em que a música está agora (com o loop)
             if (originZnetTime > 0)
             {
                 double position = ZNet.instance.GetTimeSeconds() - originZnetTime;
@@ -135,13 +121,12 @@ namespace CantigasDeValhalla.Midi
 
             while (true)
             {
-                // Para se trocar de item, morrer ou sair do mundo
                 if (player == null
                     || player != Player.m_localPlayer
                     || InstrumentRegistry.GetHeldInstrumentId(player) != instrumentId)
                     break;
 
-                // Entrou na música de alguém e se afastou demais: para (se a pessoa sumiu do mundo, segue sozinho)
+                // Se a pessoa sumiu do mundo, segue sozinho
                 if (follow != null
                     && Vector3.Distance(player.transform.position, follow.transform.position)
                         > InstrumentConfig.ListenLeaveDistance.Value)
@@ -150,7 +135,6 @@ namespace CantigasDeValhalla.Midi
                     break;
                 }
 
-                // Avisa os outros o que estou tocando e desde quando (quem tem o mesmo arquivo pode se juntar)
                 if (Time.time >= nextAnnounce)
                 {
                     nextAnnounce = Time.time + ListenTogether.HeartbeatSeconds;
@@ -183,7 +167,6 @@ namespace CantigasDeValhalla.Midi
                         if (!playedThisFrame.Add(key) || budget-- <= 0)
                             continue;
 
-                        // A força da nota no MIDI (1-127) vira volume: batidas fracas soam mais baixas
                         float volume = VelocityToVolume(midiNote.Velocity);
 
                         InstrumentPlayback.OnLocalNote(player, voice, note, octaveUp, volume);
@@ -191,7 +174,6 @@ namespace CantigasDeValhalla.Midi
                     }
                 }
 
-                // Fim da música
                 if (index >= notes.Count && elapsed >= song.Length)
                 {
                     if (!InstrumentConfig.LoopSongs.Value || song.Length < MinLoopLength)

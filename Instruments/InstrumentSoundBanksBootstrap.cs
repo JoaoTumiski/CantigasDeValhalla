@@ -4,7 +4,6 @@ namespace CantigasDeValhalla.Instruments
     {
         public static void RegisterAll()
         {
-            // FLUTE
             var flute = new InstrumentSoundBank
             {
                 InstrumentId = "Flute"
@@ -28,7 +27,6 @@ namespace CantigasDeValhalla.Instruments
 
             InstrumentSoundRegistry.Register(flute);
 
-            // LUTE
             var lute = new InstrumentSoundBank
             {
                 InstrumentId = "Lute"
@@ -52,7 +50,6 @@ namespace CantigasDeValhalla.Instruments
 
             InstrumentSoundRegistry.Register(lute);
 
-            // DRUM
             var drum = new InstrumentSoundBank
             {
                 InstrumentId = "Drum"
@@ -75,7 +72,6 @@ namespace CantigasDeValhalla.Instruments
             drum.HighSounds[7] = "cantigas_drum_high_7";
 
             InstrumentSoundRegistry.Register(drum);
-
         }
     }
 }

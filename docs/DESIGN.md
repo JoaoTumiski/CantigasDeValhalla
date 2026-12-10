@@ -1,24 +1,24 @@
 # Design do Bardo
 
-As decisões de balanceamento do mod e o porquê delas. Os números são uma **primeira calibragem** e ainda não foram ajustados jogando; todos vivem no código (`Config\InstrumentConfig.cs`, valores fixos iguais para todos os jogadores). O que falta testar está em `CHECKLIST.md`.
+Decisões de balanceamento do mod. Os valores são fixos, iguais para todos os jogadores, e ficam em `Config\InstrumentConfig.cs`.
 
 ## Princípios
 
-- Qualquer jogador pode ser bardo. Tocar uma música dá um **bônus de poção** (curto, com espera) a quem está por perto, inclusive a quem toca.
-- **Ouvir e tocar livre não dão bônus.** Só há som, runas e a música de fundo do Valheim sendo silenciada (precisa de 5 notas em 8 s, para uma nota solta não contar). Um descanso passivo, sem esforço nem espera, ficava mais forte que os bônus e os tornava inúteis.
-- O jogador novo toca tudo desde o primeiro dia. Quem progride (habilidade, nível do instrumento, banda) fica mais forte, não mais liberado.
+- Qualquer jogador pode ser bardo. Tocar uma música dá um bônus de poção (curto e com espera) a quem está por perto, inclusive a quem toca.
+- Ouvir e tocar livre não dão bônus, só som, efeito visual e a música do jogo silenciada. Um bônus passivo, sem esforço nem espera, tiraria o sentido dos outros.
+- Quem progride (habilidade, nível do instrumento, banda) fica mais forte, mas nada fica bloqueado para o jogador novo.
 
 ## Modo Conjurar
 
-1. 4 ou 5 pistas (pelo nível e pela qualidade do instrumento), com a música original inteira.
-2. Durante **20 s** o painel mostra só a porcentagem de acertos e o tempo restante. O bônus é calculado por fora.
-3. Aos 20 s o bônus é concedido e a mensagem do jogo mostra "Conjurado!" com os bônus (ou "Em espera", ou "Sem bônus"). Errar depois não muda nada, e a música não precisa terminar.
-4. O bardo e todos a até 20 m recebem o bônus.
-5. A **espera é por música** e invisível na barra de status (para não poluir quem recebe). Só aparece na roda, para quem toca: relógio no lugar do ícone e tempo no nome. Música em espera não inicia o modo Conjurar.
+1. 4 ou 5 pistas, conforme o nível e a qualidade do instrumento, com a música inteira.
+2. Durante 20 s o painel mostra só a porcentagem de acertos e o tempo restante.
+3. Aos 20 s o bônus é concedido e o jogo mostra "Conjurado!", "Em espera" ou "Sem bônus". Errar depois não muda nada.
+4. Recebem o bônus o bardo e todos a até 20 m.
+5. A espera é por música e não aparece na barra de status de quem recebe, só na roda de quem toca.
 
-**Força do bônus:** reta entre 40% de acertos (0%) e 90% (100%). Com menos de 5 notas julgadas, 0.
+A força do bônus é uma reta entre 40% de acertos (0%) e 90% (100%). Com menos de 5 notas julgadas, é zero.
 
-## Duração, espera e nível do instrumento
+## Duração e espera
 
 | Nível | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -26,62 +26,55 @@ As decisões de balanceamento do mod e o porquê delas. Os números são uma **p
 | Espera | 180 s | 172 s | 164 s | 156 s | 148 s | 140 s |
 | Tempo com bônus | 33% | 38% | 44% | 50% | 57% | 64% |
 
-- Músicas de **viagem** (Remando para o Norte): 5 min no nível 1 a 7,5 min no nível 6.
-- Bônus de tipos diferentes se somam; do mesmo tipo vale o mais forte e só renova a duração. A espera é do bardo que tocou, a partir do momento em que o bônus é concedido.
-- Descanso musical (Rei da Montanha, Greensleeves, Ode à Alegria): 2 min fixos, sem nível, com a mesma espera.
+- Remando para o Norte dura de 5 min (nível 1) a 7,5 min (nível 6).
+- Bônus de tipos diferentes se somam. Do mesmo tipo vale o mais forte, e a duração se renova.
+- Descanso musical (Rei da Montanha, Greensleeves, Ode à Alegria): 2 min fixos, com a mesma espera.
 
-## Bônus por música (bônus cheio)
+## Bônus por música (cheio)
 
 | Música | Nível 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| **Fúria de Berserker**: dano cortante somado por ataque (cerca de +25% do dano típico). Custo: armadura negativa, que aproxima "mais dano recebido" (o jogo não tem isso em %): -2,5 a -13 | +10 | +16 | +22 | +28 | +34 | +40 |
-| **Tambores de Guerra**: dano em todos os tipos | +18% | +19% | +20% | +22% | +23% | +24% |
-| **Marcha de Valhalla**: armadura (cerca de -20% de dano recebido) | +5 | +9 | +13 | +18 | +22 | +26 |
-| **Fogueira do Salão**: cura a cada 5 s | +4 | +6 | +8 | +9 | +11 | +13 |
-| **Canto de Odin**: regeneração de stamina | +20% | +24% | +28% | +32% | +36% | +40% |
-| **Remando para o Norte**: força de remo e de vela do barco | +20% | +25% | +30% | +35% | +40% | +45% |
-| **Manhã** (flauta): regeneração de eitr e cura a cada 5 s | +30%, +1 | +35%, +1,4 | +40%, +1,8 | +45%, +2,2 | +50%, +2,6 | +55%, +3 |
-| **Descanso musical**: regeneração de stamina e cura a cada 5 s | +15%, +2 (sem nível) | | | | | |
+| Fúria de Berserker: dano cortante por ataque | +10 | +16 | +22 | +28 | +34 | +40 |
+| Tambores de Guerra: dano em todos os tipos | +18% | +19% | +20% | +22% | +23% | +24% |
+| Marcha de Valhalla: armadura | +5 | +9 | +13 | +18 | +22 | +26 |
+| Fogueira do Salão: vida a cada 5 s | +4 | +6 | +8 | +9 | +11 | +13 |
+| Canto de Odin: regeneração de stamina | +20% | +24% | +28% | +32% | +36% | +40% |
+| Remando para o Norte: remo e vela | +20% | +25% | +30% | +35% | +40% | +45% |
+| Manhã: regeneração de eitr e vida a cada 5 s | +30%, +1 | +35%, +1,4 | +40%, +1,8 | +45%, +2,2 | +50%, +2,6 | +55%, +3 |
+| Descanso musical: stamina e vida a cada 5 s | +15%, +2 | | | | | |
 
-A cura é periódica (a cada 5 s) porque a regeneração de vida do jogo vem da comida: sem comida, um multiplicador não faz nada.
+- A Fúria de Berserker cobra armadura negativa (de -2,5 a -13), que aproxima "receber mais dano".
+- A cura é periódica porque a regeneração de vida do jogo depende de comida: sem comida, um multiplicador não faria nada.
 
 ### Barco
 
-- Força de remo (`m_backwardForce`) e de vela (`m_sailForceFactor`) crescem juntas. A vela só rende com vento a favor e vela aberta; o remo funciona sempre.
-- **Quem pilota só recebe o bônus; os outros a bordo tocam**, ou o grupo toca antes de embarcar.
-- **O bônus fica no barco, não no jogador.** Quem calcula a física é o "dono" do barco, que não é necessariamente quem pilota. O barco guarda no próprio dado quanto bônus tem e até quando; quem tem o efeito e está a bordo avisa o barco a cada segundo.
-- Dois bardos com forças diferentes: vale o mais forte.
+- Remo e vela crescem juntos. A vela só rende com vento a favor; o remo funciona sempre.
+- O bônus fica gravado no barco, porque a física é calculada pelo dono dele, que nem sempre é quem pilota.
+- Com dois bardos, vale o mais forte.
 
-## Banda (grupo)
+## Banda
 
-- Nível do grupo = o maior nível + 25% do nível de cada instrumento **diferente** que se junta + 10% de cada repetido. Teto de **+40%** sobre o bônus de um músico só. A porcentagem de acertos do grupo é a média.
-- Sem mínimo de jogadores: o anfitrião pode iniciar sozinho.
-- Só quem abriu inicia (tecla `U`; `Backspace` cancela). Todos começam juntos com contagem 3-2-1. Ninguém entra depois do início.
-- Aos 20 s todos conjuram ao mesmo tempo.
-- Anfitrião sai antes dos 20 s: a sessão acaba, ninguém ganha o bônus nem entra em espera. Sai depois: quem toca continua.
-- Quem sai no meio antes do bônus perde o bônus, não entra em espera e não conta na média.
-- Todos que estavam tocando no momento do bônus entram em espera daquela música.
-- Quem se afasta mais que a distância de saída antes do início sai sozinho. Entrada: até 7 m do anfitrião (o campo desenhado no chão tem esse raio).
+- Nível do grupo: o maior nível, mais 25% do nível de cada instrumento diferente e 10% de cada repetido, com teto de +40%. A porcentagem de acertos é a média.
+- O anfitrião pode iniciar sozinho. Só ele inicia (tecla `U`, `Backspace` cancela), e ninguém entra depois.
+- Se o anfitrião sair antes dos 20 s, a sessão acaba e ninguém ganha nem entra em espera.
+- Quem sai antes do bônus fica sem ele, não entra em espera e não conta na média.
+- A entrada é até 7 m do anfitrião.
 
-## Habilidade Bardo (0 a 100)
+## Habilidade Bardo
 
-- Sobe **só no modo Conjurar** e só quando a conjuração dá bônus, proporcional à força (força 100% vale 1 conjuração cheia). Em banda sobe +25% por outro músico, até +50%. A espera de cada música limita o abuso. Cai um pouco ao morrer (comportamento padrão do jogo).
-- Ritmo (40 pontos por conjuração cheia; o jogo gasta `N^1,5 × 0,5 + 0,5` pontos do nível N para N+1): nível 10 ≈ 2 conjurações, 25 ≈ 17, 50 ≈ 90, 75 ≈ 250, 100 ≈ 500.
-- **Valor:** +0,15% por nível em todos os bônus (+15% no 100).
-- **Marcos:** níveis 25 e 75: +5 s de duração; níveis 50 e 100: +5% de valor. No 100: **+25% de valor** e **+10 s de duração**. A espera e o alcance não mudam.
-- Aparece na janela de habilidades do jogo e no texto do instrumento ("Bardo nível N" e o próximo marco). Nada fixo na tela.
-- Com a habilidade 100, o tempo com bônus no nível 6 sobe de 64% para 71%. Se os amigos acharem demais, o caminho mais simples é diminuir a duração por nível do instrumento, e não tirar a habilidade.
+- Sobe só no modo Conjurar, quando a conjuração dá bônus, em proporção à força. Em banda sobe 25% mais rápido por músico, até 50%.
+- Cada conjuração cheia vale 40 pontos e o jogo pede `N^1,5 × 0,5 + 0,5` pontos do nível N para o seguinte: o nível 25 sai em cerca de 17 conjurações e o 50 em cerca de 90.
+- +0,15% de valor por nível, +5 s de duração nos níveis 25 e 75 e +5% de valor nos níveis 50 e 100. A espera e o alcance não mudam.
+- Com a habilidade 100, o tempo com bônus no nível 6 vai de 64% para 71%.
 
-## Níveis e qualidades dos instrumentos
+## Níveis e qualidades
 
-- Cada nível (1 a 6) é um **item próprio**: a receita gasta o instrumento do nível anterior e o metal do bioma (Bronze, Ferro, Prata, Ferro Negro, Flametal) mais 2 do material do instrumento. A aba de melhorias do jogo exige os mesmos materiais em todos os níveis, então não serve para "um minério por bioma".
-- As **qualidades 1 a 4** são as melhorias da bancada: durabilidade (200 + 50 por qualidade) e menos teclas.
-- O nível do instrumento e a habilidade são do jogador que conjura (o instrumento na mão).
+- Cada nível é um item próprio, porque a aba de melhorias do jogo exige os mesmos materiais em todos os níveis e não permitiria um metal por bioma.
+- As qualidades 1 a 4 aumentam a durabilidade (200 + 50 por qualidade) e reduzem o número de teclas.
 - Cada conjuração com bônus gasta 10 de durabilidade.
-- Flametal: o jogo tem `Flametal` e `FlametalNew`; os textos marcam o primeiro como "old", então usamos `FlametalNew`. Não há metal específico do Deep North.
+- O nível 6 usa `FlametalNew` (o jogo marca `Flametal` como antigo).
 
 ## Notas técnicas
 
-- Todo efeito de status tem duração (`m_ttl`) e espera (`m_cooldown`). O jogo só deixa passar dois números por efeito na rede: o nível do instrumento e a duração extra da habilidade vão juntos em um, e a força do bônus no outro.
-- Efeitos de status somam dano por ataque (`ModifyAttack`), mexem em regeneração de stamina e eitr, armadura e outros.
-- Rede: `NetworkCompatibility(EveryoneMustHaveMod, Minor)`. Mudou o formato de uma mensagem de rede, suba a versão menor.
+- O jogo transmite só dois números por efeito de status: o nível do instrumento e a duração extra vão juntos em um, e a força do bônus no outro.
+- Rede: `NetworkCompatibility(EveryoneMustHaveMod, Minor)`. Mudança no formato de uma mensagem pede nova versão menor.

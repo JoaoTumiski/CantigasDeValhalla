@@ -90,7 +90,6 @@ public static class GerarPacote
                 ("Anel", "Assets/Modelos/Texturas/Conjurador_aneis.png", 0.20f, true),
                 ("Simbolo", "Assets/Modelos/Texturas/Conjurador_simbolos.png", 0.05f, false)
             },
-            // O que brilha: a runa Ansuz e os simbolos dos tres instrumentos (mesmo UV da textura principal: Clamp)
             Emissao = new[]
             {
                 ("Runa", "Assets/Modelos/Texturas/Conjurador_runa_brilho.png"),
@@ -137,7 +136,6 @@ public static class GerarPacote
                 importer.SaveAndReimport();
             }
 
-            // Mapas de emissao: mesmas regras da textura principal da peca (o UV e o mesmo)
             if (modelo.Emissao != null)
             {
                 foreach (var brilhoPeca in modelo.Emissao)
@@ -261,7 +259,6 @@ public static class GerarPacote
         material.SetFloat("_Metallic", 0f);
         material.SetFloat("_Glossiness", brilho);
 
-        // O mapa de brilho vai junto no material; o mod le a textura e acende a peca (cor e intensidade ficam no codigo)
         if (!string.IsNullOrEmpty(caminhoEmissao))
         {
             material.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(caminhoEmissao));

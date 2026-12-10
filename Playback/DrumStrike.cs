@@ -9,14 +9,9 @@ using CantigasDeValhalla.Instruments;
 namespace CantigasDeValhalla.Playback
 {
     /// <summary>
-    /// Gesto de batucar a cada nota do tambor. Usa a animação de defesa da postura DualAxes (viu-se no jogo que ela
-    /// parece uma batida): a cada nota o mod liga o parâmetro de defesa do animador e acelera o animador, e desliga
-    /// logo depois. Não bloqueia nada de verdade (o bloqueio que protege de dano é outro controle, o do jogo).
-    ///
-    /// Roda só para o jogador local, em qualquer modo (tocar livre, ouvir, Conjurar, banda). Os outros jogadores veem
-    /// o gesto porque o jogo já sincroniza o parâmetro de defesa e a velocidade do animador de cada personagem.
-    ///
-    /// Duração e velocidade ficam em InstrumentConfig (DrumStrikeSeconds e DrumStrikeSpeed).
+    /// Gesto de batucar: usa a animação de defesa da postura DualAxes, sem bloquear de fato. Só roda no jogador
+    /// local; os outros veem porque o jogo sincroniza o animador.
+    /// </summary>
     /// </summary>
     public static class DrumStrike
     {
@@ -26,7 +21,6 @@ namespace CantigasDeValhalla.Playback
         private static float _holdUntil;
         private static bool _retrigger;
 
-        /// <summary>Chamado a cada nota tocada pelo jogador local</summary>
         public static void OnNote(Player player, string voice)
         {
             if (voice != "Drum" || player == null || player != Player.m_localPlayer)
@@ -77,7 +71,6 @@ namespace CantigasDeValhalla.Playback
             zanim.SetSpeed(Mathf.Max(0.5f, InstrumentConfig.DrumStrikeSpeed.Value));
             zanim.SetBool("blocking", true);
 
-            // Já sabemos qual é o estado do gesto: começa do primeiro quadro, sem esperar a transição
             Restart(animator);
 
             int frames = 0;
@@ -90,7 +83,6 @@ namespace CantigasDeValhalla.Playback
 
                     if (!Restart(animator))
                     {
-                        // Ainda não achamos o estado: reserva, desliga um quadro e liga de novo
                         zanim.SetBool("blocking", false);
                         yield return null;
                         zanim.SetBool("blocking", true);
@@ -112,7 +104,6 @@ namespace CantigasDeValhalla.Playback
             _routine = null;
         }
 
-        /// <summary>Volta o gesto ao primeiro quadro, mesmo que o anterior não tenha terminado. Só vale para quem toca.</summary>
         private static bool Restart(Animator animator)
         {
             if (animator == null || _layer < 0)

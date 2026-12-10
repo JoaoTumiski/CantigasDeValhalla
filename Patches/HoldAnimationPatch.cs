@@ -6,11 +6,7 @@ using CantigasDeValhalla.Instruments;
 
 namespace CantigasDeValhalla.Patches
 {
-    /// <summary>
-    /// Postura do corpo com o instrumento na mão. O jogo escolhe a postura quando o equipamento muda
-    /// (Humanoid.SetupAnimationState); aqui, logo depois, trocamos pela postura definida para o instrumento
-    /// (InstrumentConfig, Hold*), em vez de depender dos dados compartilhados do item.
-    /// </summary>
+    /// <summary>Aplica a postura de InstrumentConfig logo depois que o jogo escolhe a dele.</summary>
     [HarmonyPatch(typeof(Humanoid), "SetupAnimationState")]
     public static class HoldAnimationPatch
     {

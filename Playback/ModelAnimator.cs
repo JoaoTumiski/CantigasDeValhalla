@@ -4,16 +4,8 @@ using UnityEngine;
 namespace CantigasDeValhalla.Playback
 {
     /// <summary>
-    /// Anima, por código, as peças de um modelo 3D do mod que tenham um destes pedaços no nome. O modelo do Blender só
-    /// precisa ter essas peças separadas, com a origem de cada uma no ponto em torno do qual ela deve girar:
-    ///
-    ///   "Gira"     gira em torno do eixo Z do Blender (o Y do Unity), 60 graus por segundo
-    ///   "GiraX"    em torno do eixo X;  "GiraY" em torno do eixo Y do Blender (o Z do Unity)
-    ///   "Rapido"   3 vezes mais rápido;  "Lento"  3 vezes mais devagar;  "Inv"  gira ao contrário
-    ///   "Flutua"   sobe e desce uns 2 cm, devagar (pode vir junto com "Gira")
-    ///
-    /// Exemplos: "Conjurador_AnelGira", "Conjurador_OrbeGiraInv", "Conjurador_AnelGiraXRapido", "Conjurador_CristalFlutua".
-    /// O componente fica na raiz do modelo e vai junto quando o jogo copia o modelo para a mão (e para as costas).
+    /// Anima peças do modelo pelo nome: "Gira" (eixo Z do Blender), "GiraX" ou "GiraY", com "Rapido", "Lento" e "Inv",
+    /// e "Flutua" (sobe e desce).
     /// </summary>
     public class ModelAnimator : MonoBehaviour
     {
@@ -33,7 +25,6 @@ namespace CantigasDeValhalla.Playback
 
         private readonly List<Part> _parts = new();
 
-        /// <summary>O modelo tem alguma peça para animar?</summary>
         public static bool HasAnimatedParts(Transform root)
         {
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))

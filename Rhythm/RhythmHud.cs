@@ -5,10 +5,7 @@ using CantigasDeValhalla.Config;
 
 namespace CantigasDeValhalla.Rhythm
 {
-    /// <summary>
-    /// Painel do modo tocar: pistas com as notas descendo até a linha de acerto.
-    /// Fica num canto da tela, sem cobrir o meio. Montado em código (sem arte própria).
-    /// </summary>
+    /// <summary>Painel do modo Conjurar, num canto da tela.</summary>
     public class RhythmHud
     {
         private const float LaneWidth = 72f;
@@ -16,13 +13,11 @@ namespace CantigasDeValhalla.Rhythm
         private const float HitLineY = 80f;
         private const float NoteHeight = 20f;
 
-        /// <summary>Distância do painel até a borda da tela</summary>
         private const float ScreenMargin = 30f;
 
         /// <summary>Margem de baixo um pouco maior, para o menu de dicas do jogo cobrir menos</summary>
         private const float BottomMargin = 70f;
 
-        /// <summary>Pixels que uma nota desce por segundo</summary>
         private const float Speed = 380f;
 
         // Sete cores; com poucas pistas usa as mais espaçadas
@@ -75,7 +70,6 @@ namespace CantigasDeValhalla.Rhythm
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Painel colado num canto da tela
             bool right = corner == HudCorner.BottomRight || corner == HudCorner.TopRight;
             bool top = corner == HudCorner.TopRight || corner == HudCorner.TopLeft;
             var anchor = new Vector2(right ? 1f : 0f, top ? 1f : 0f);
@@ -93,16 +87,13 @@ namespace CantigasDeValhalla.Rhythm
             {
                 float x = LaneWidth * (lane + 0.5f);
 
-                // brilho que acende quando acerta
                 Image flash = NewImage("Brilho" + lane, _panel, new Color(1f, 1f, 1f, 0f));
                 Place(flash.rectTransform, x, PanelHeight / 2f, LaneWidth - 6f, PanelHeight);
                 _laneFlash[lane] = flash;
 
-                // divisória da pista
                 Image divider = NewImage("Divisoria" + lane, _panel, new Color(1f, 1f, 1f, 0.18f));
                 Place(divider.rectTransform, LaneWidth * lane, PanelHeight / 2f, 2f, PanelHeight);
 
-                // tecla da pista
                 Text key = NewText("Tecla" + lane, _panel, KeyLabel(keyNames[lane]), 30, TextAnchor.MiddleCenter);
                 key.color = _laneColors[lane];
                 Place(key.rectTransform, x, HitLineY - 36f, LaneWidth, 44f);
@@ -111,30 +102,24 @@ namespace CantigasDeValhalla.Rhythm
             Image lastDivider = NewImage("DivisoriaFim", _panel, new Color(1f, 1f, 1f, 0.18f));
             Place(lastDivider.rectTransform, panelWidth, PanelHeight / 2f, 2f, PanelHeight);
 
-            // linha de acerto
             Image hitLine = NewImage("LinhaDeAcerto", _panel, new Color(1f, 1f, 1f, 0.9f));
             Place(hitLine.rectTransform, panelWidth / 2f, HitLineY, panelWidth, 4f);
 
-            // título e dica, no topo do painel
             Text titleText = NewText("Titulo", _panel, title + "\nBackspace: sair", 17, TextAnchor.UpperCenter);
             Place(titleText.rectTransform, panelWidth / 2f, PanelHeight - 24f, panelWidth, 48f);
 
-            // acertos e quanto falta para o bônus, logo abaixo do título
             _status = NewText("Status", _panel, "", 17, TextAnchor.UpperCenter);
             _status.color = new Color(1f, 0.92f, 0.6f);
             Place(_status.rectTransform, panelWidth / 2f, PanelHeight - 74f, panelWidth, 28f);
 
-            // contagem regressiva dentro do painel (não no meio da tela)
             _countdown = NewText("Contagem", _panel, "", 90, TextAnchor.MiddleCenter);
             Place(_countdown.rectTransform, panelWidth / 2f, PanelHeight * 0.6f, panelWidth, 120f);
         }
 
-        /// <summary>Chamado todo quadro: move as notas e atualiza brilho e contagem</summary>
         public void Update(float clock, List<ChartNote> chart, float deltaTime)
         {
             float horizon = (PanelHeight - HitLineY) / Speed;
 
-            // notas já resolvidas e bem para trás não precisam mais ser desenhadas
             while (_drawStart < chart.Count
                    && (chart[_drawStart].Hit || chart[_drawStart].Missed)
                    && chart[_drawStart].Time - clock < -0.6f)
@@ -163,7 +148,6 @@ namespace CantigasDeValhalla.Rhythm
                 float y = HitLineY + secondsAhead * Speed;
                 Place(image.rectTransform, LaneWidth * (note.Lane + 0.5f), y, LaneWidth - 14f, NoteHeight);
 
-                // nota perdida fica cinza
                 if (note.Missed)
                     image.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
             }
@@ -184,20 +168,17 @@ namespace CantigasDeValhalla.Rhythm
                 _countdown.text = "";
         }
 
-        /// <summary>Linha de texto sob o título (acertos, tempo para o bônus, degrau)</summary>
         public void SetStatus(string text)
         {
             _status.text = text;
         }
 
-        /// <summary>Acertou: some a nota e acende a pista</summary>
         public void NoteHit(ChartNote note)
         {
             Forget(note);
             Flash(note.Lane, new Color(0.4f, 1f, 0.5f));
         }
 
-        /// <summary>Apertou a tecla sem ter nota no momento: só um brilho fraco, sem som</summary>
         public void EmptyPress(int lane)
         {
             Flash(lane, new Color(1f, 0.35f, 0.35f), 0.5f);
@@ -207,8 +188,6 @@ namespace CantigasDeValhalla.Rhythm
         {
             Object.Destroy(_root);
         }
-
-        // ---- ajudas ----
 
         /// <summary>"Semicolon" -> ";" e afins, para caber no quadradinho da tecla</summary>
         internal static string KeyLabel(string keyCodeName)
@@ -272,7 +251,6 @@ namespace CantigasDeValhalla.Rhythm
             return label;
         }
 
-        /// <summary>Posiciona pelo centro, a partir do canto inferior esquerdo do painel</summary>
         private static void Place(RectTransform rect, float x, float y, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = Vector2.zero;

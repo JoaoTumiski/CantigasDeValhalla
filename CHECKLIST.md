@@ -1,30 +1,22 @@
-# Checklist: o que ainda falta validar
+# Pendências
 
-Só entra aqui o que **ainda não foi confirmado**. A v1.0 foi testada no jogo (um jogador e multiplayer) e está aprovada; o resto depende de uso prolongado ou de decisões de publicação.
+## Balanceamento (depois de jogar mais)
 
-Legenda: `[ ]` a testar, `[?]` decidir ou validar (não é teste de jogo).
+- [ ] Dano, armadura e vida nos níveis altos; o tempo com bônus chega a 64% no nível 6.
+- [ ] Fúria de Berserker, Manhã e o bônus do barco.
+- [ ] Janela de acerto, ajuste de tempo e os limites de 40% e 90% de acertos.
+- [ ] Número de teclas por qualidade.
+- [ ] Ritmo de subida da habilidade Bardo.
 
-## 1. Calibragem (depois dos testes longos)
+## Publicação
 
-Todos os números estão no código (`Config\InstrumentConfig.cs`). O racional está em `docs\DESIGN.md`.
+- [x] 1.0.0 no Thunderstore (time BabaYaga) e Wiki publicada (fontes em `docs/wiki/`).
+- [ ] Enviar a 1.0.1, que corrige o áudio na instalação pelo gerenciador de mods.
+- [ ] Trocar aos poucos os modelos 3D, texturas e ícones por versões próprias.
+- [ ] Imagens e capturas de tela na página, se a comunidade crescer.
 
-- [ ] Valores de dano, armadura e vida contra o Valheim 1.0; aparar uns 15% nos níveis altos, porque o tempo com bônus passa de 33% para 64% (71% com habilidade 100).
-- [ ] Berserker (armadura negativa como custo), Manhã (eitr) e barco (+20% a +45%).
-- [ ] Janela de acerto (`HitWindow`), ajuste de tempo (`Offset`) e os limites de 40% e 90% de acertos.
-- [ ] Teclas por qualidade (`LanesByQuality`).
-- [ ] Ritmo de subida da habilidade Bardo em uso longo (meta: nível 25 em cerca de 17 conjurações cheias, nível 50 em cerca de 90).
+## Ideias
 
-## 2. Publicação
-
-- [?] Repositório no GitHub: https://github.com/JoaoTumiski/CantigasDeValhalla (código em MIT, assets com todos os direitos reservados).
-- [?] Aprovar a descrição do `Thunderstore\manifest.json`. O `website_url` fica vazio até existir um site.
-- [?] Quando for publicar no Thunderstore: rodar `Thunderstore\empacotar.ps1` e conferir a página (ícone, README, dependências).
-- [?] Opcional: registrar o programa (e o nome) no INPI.
-
-## Ideias para depois
-
-- Editor/gerador de mapas de ritmo próprios.
-- Modo Ensaio (praticar uma música sem bônus). Há um protótipo em `Cantigas_descartados\Ideias` (fora do repositório).
-- Mais de 6 níveis, se surgir um metal novo no jogo.
-- Comandos de teste de volta, só se forem necessários e fora do pacote publicado.
-- Screenshots ou GIFs para o README e para a página do Thunderstore.
+- Site para compor músicas e modo praticar no mod.
+- Editor de mapas de ritmo.
+- Mais níveis, se surgir um metal novo no jogo.

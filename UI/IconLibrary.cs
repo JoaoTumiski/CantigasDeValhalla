@@ -6,18 +6,13 @@ using UnityEngine;
 
 namespace CantigasDeValhalla.UI
 {
-    /// <summary>
-    /// Ícones do mod: PNGs embutidos na DLL (pasta Arte/Icones do projeto). Quem pede um ícone que não existe
-    /// recebe null e usa o provisório desenhado em código (WheelIcons), então os ícones podem chegar aos poucos.
-    /// A lista de nomes está em ICONOGRAFIA.md.
-    /// </summary>
+    /// <summary>Ícones do mod (Arte\Icones), embutidos na DLL. Null se o arquivo não existir.</summary>
     public static class IconLibrary
     {
         private const string ResourcePrefix = "Icones/";
 
         private static readonly Dictionary<string, Sprite> _cache = new();
 
-        /// <summary>O ícone com este nome (sem extensão), ou null se não houver arquivo</summary>
         public static Sprite Get(string name)
         {
             if (_cache.TryGetValue(name, out Sprite cached))

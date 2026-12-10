@@ -4,10 +4,8 @@ using CantigasDeValhalla.Midi;
 
 namespace CantigasDeValhalla.Rhythm
 {
-    /// <summary>Uma nota que o jogador precisa apertar no momento certo</summary>
     public class ChartNote
     {
-        /// <summary>Segundos desde o início da música</summary>
         public float Time;
 
         /// <summary>Pista 0..(LaneCount-1), da mais grave para a mais aguda</summary>
@@ -17,7 +15,6 @@ namespace CantigasDeValhalla.Rhythm
         public int Note;
         public bool OctaveUp;
 
-        /// <summary>Força da nota, de 0 a 1</summary>
         public float Volume;
 
         public bool Hit;
@@ -29,11 +26,7 @@ namespace CantigasDeValhalla.Rhythm
         /// <summary>Notas que vêm juntas (acordes) viram uma só</summary>
         private const float SimultaneousWindow = 0.03f;
 
-        /// <summary>
-        /// Monta as notas que o instrumento da mão tem de tocar nesta música:
-        /// exatamente a parte dele (a flauta a melodia, o alaúde o acompanhamento, o tambor a percussão),
-        /// sem tirar nenhuma nota. Só existe uma dificuldade: a música original inteira.
-        /// </summary>
+        /// <summary>Notas que o instrumento tem de tocar nesta música: a parte inteira dele.</summary>
         public static List<ChartNote> Build(MidiSong song, string instrumentId, int laneCount)
         {
             float minGap = SimultaneousWindow;
@@ -70,12 +63,7 @@ namespace CantigasDeValhalla.Rhythm
         /// <summary>Deslocamento de pista a cada batida repetida do mesmo som: esquerda, meio, esquerda, direita</summary>
         private static readonly int[] DrumCycle = { 0, 1, 0, 2 };
 
-        /// <summary>
-        /// A percussão de algumas músicas tem só um ou dois sons (por exemplo, "Remando para o Norte" é um bumbo
-        /// só), e aí todas as notas cairiam na mesma pista. Para o tambor não ficar monótono, o som que mais aparece
-        /// revezia entre até 3 pistas vizinhas, num ciclo curto e sempre igual (como as duas mãos de quem toca).
-        /// Músicas com mais sons no tambor ficam como estão.
-        /// </summary>
+        /// <summary>Com um ou dois sons no tambor, tudo cairia numa pista: o mais frequente reveza entre vizinhas.</summary>
         private static void SpreadDrumLanes(List<ChartNote> chart, int laneCount)
         {
             var sounds = new HashSet<int>();
@@ -97,7 +85,6 @@ namespace CantigasDeValhalla.Rhythm
             {
                 int pitch = PitchIndex(note);
 
-                // só o som que mais aparece (ou os dois, se forem parecidos) ganha o revezamento
                 if (counts[pitch] < chart.Count * 0.25f)
                     continue;
 
@@ -109,20 +96,14 @@ namespace CantigasDeValhalla.Rhythm
             }
         }
 
-        /// <summary>Altura da nota entre as 14 do banco de sons (0 a 13)</summary>
         private static int PitchIndex(ChartNote note) => (note.Note - 1) + (note.OctaveUp ? 7 : 0);
 
-        /// <summary>
-        /// Reparte as notas da música em poucas pistas, por altura: graves nas primeiras, agudas nas últimas.
-        /// A divisão usa as notas que a música realmente tem (e não o alcance total do instrumento),
-        /// para as pistas serem usadas de forma parecida. A mesma nota cai sempre na mesma pista.
-        /// </summary>
+        /// <summary>Reparte as notas em pistas por altura; a mesma nota cai sempre na mesma pista.</summary>
         private static void AssignLanes(List<ChartNote> chart, int laneCount)
         {
             if (chart.Count == 0)
                 return;
 
-            // quantas vezes cada altura aparece
             var counts = new SortedDictionary<int, int>();
             foreach (ChartNote note in chart)
             {
@@ -141,7 +122,6 @@ namespace CantigasDeValhalla.Rhythm
 
                 if (distinct <= laneCount)
                 {
-                    // poucas alturas: espalha pelas pistas, usando os extremos
                     lane = distinct == 1 ? 0 : (int)Math.Round(rank * (laneCount - 1.0) / (distinct - 1));
                 }
                 else

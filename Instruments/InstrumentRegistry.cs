@@ -20,10 +20,7 @@ namespace CantigasDeValhalla.Instruments
         public static string ItemName(string instrumentId, int level) =>
             ItemPrefix + instrumentId + (level > 1 ? "_L" + level : "");
 
-        /// <summary>
-        /// Registra os perfis. Chamado no Awake, depois de InstrumentConfig.Init,
-        /// porque o volume de cada instrumento vem do arquivo de configuração.
-        /// </summary>
+        /// <summary>Chamado depois de InstrumentConfig.Init, de onde vêm os volumes.</summary>
         public static void Init()
         {
             Register(
@@ -38,8 +35,8 @@ namespace CantigasDeValhalla.Instruments
             Register(
                 "Drum",
                 new InstrumentAudioProfile(
-                    baseSfx: null,   // não usado
-                    highSfx: null,   // não usado
+                    baseSfx: null,
+                    highSfx: null,
                     volume: InstrumentConfig.VolumeDrum.Value
                 )
             );
@@ -81,9 +78,6 @@ namespace CantigasDeValhalla.Instruments
                 : new[] { instrumentId };
         }
 
-        /// <summary>
-        /// ID do instrumento na mão do jogador, ou null se não for um instrumento registrado
-        /// </summary>
         public static string GetHeldInstrumentId(Player player)
         {
             var item = player != null ? player.GetCurrentWeapon() : null;
@@ -93,7 +87,6 @@ namespace CantigasDeValhalla.Instruments
             return InstrumentIdOfItem(item.m_dropPrefab.name);
         }
 
-        /// <summary>Nível (1 a 6) do instrumento na mão do jogador; 1 se não houver instrumento</summary>
         public static int GetHeldInstrumentLevel(Player player)
         {
             var item = player != null ? player.GetCurrentWeapon() : null;
@@ -103,10 +96,8 @@ namespace CantigasDeValhalla.Instruments
             return _itemTiers.TryGetValue(item.m_dropPrefab.name, out var tier) ? tier.level : 1;
         }
 
-        // Cada item do jogo (flauta, flauta de bronze...) pertence a um instrumento e tem um nível
         private static readonly Dictionary<string, (string instrumentId, int level)> _itemTiers = new();
 
-        /// <summary>Liga o nome de um item do jogo ao instrumento e ao nível dele (chamado ao registrar os itens)</summary>
         public static void RegisterItem(string itemPrefabName, string instrumentId, int level)
         {
             _itemTiers[itemPrefabName] = (instrumentId, level);

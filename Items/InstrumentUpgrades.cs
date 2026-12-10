@@ -5,11 +5,7 @@ using CantigasDeValhalla.Instruments;
 
 namespace CantigasDeValhalla.Items
 {
-    /// <summary>
-    /// Níveis 2 a 6 de cada instrumento. Cada nível é um item próprio: a receita gasta o instrumento do nível
-    /// anterior mais o metal do bioma (Bronze, Ferro, Prata, Ferro Negro e Flametal) e um pouco do material do
-    /// instrumento. O nível 1 é o que já existia (FluteItem, LuteItem, DrumItem).
-    /// </summary>
+    /// <summary>Níveis 2 a 6: cada um é um item próprio, cuja receita gasta o nível anterior e o metal do bioma.</summary>
     public static class InstrumentUpgrades
     {
         private class Tier
@@ -22,7 +18,6 @@ namespace CantigasDeValhalla.Items
             public int StationLevel;
         }
 
-        // Níveis 2 a 5 na forja (com o nível mínimo subindo); o 6 na forja negra de Ashlands
         private static readonly Tier[] Tiers =
         {
             new Tier { Level = 2, Metal = "Bronze", MetalName = "Bronze", Amount = 4, Station = CraftingStations.Forge, StationLevel = 1 },
@@ -36,10 +31,10 @@ namespace CantigasDeValhalla.Items
         {
             public string Id;
             public string Name;
-            public string Article; // "do" / "da" nas descrições
+            public string Article;
             public string Material;
             public int MaterialAmount;
-            public string Model; // modelo 3D (null enquanto não houver)
+            public string Model;
         }
 
         private static readonly Family[] Families =
@@ -49,7 +44,6 @@ namespace CantigasDeValhalla.Items
             new Family { Id = DrumItem.InstrumentId, Name = DrumItem.DisplayName, Article = "do", Material = "LeatherScraps", MaterialAmount = 2, Model = "Cantigas_Modelo_Drum" }
         };
 
-        /// <summary>Nível (1 a 6) de um item de instrumento pelo nome do item no jogo</summary>
         public static int LevelOfItem(string itemPrefabName)
         {
             foreach (Family family in Families)
@@ -68,7 +62,6 @@ namespace CantigasDeValhalla.Items
         {
             foreach (Family family in Families)
             {
-                // O nível 1 já foi registrado pelo próprio item; aqui só se liga o nome ao instrumento
                 InstrumentRegistry.RegisterItem(InstrumentRegistry.ItemName(family.Id, 1), family.Id, 1);
 
                 foreach (Tier tier in Tiers)

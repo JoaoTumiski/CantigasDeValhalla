@@ -4,10 +4,7 @@ using CantigasDeValhalla.Config;
 
 namespace CantigasDeValhalla.Rhythm
 {
-    /// <summary>
-    /// Painel pequeno da banda, no mesmo canto do painel do modo Conjurar:
-    /// quem entrou, a tecla para iniciar e a espera. Some quando a música começa.
-    /// </summary>
+    /// <summary>Painel da banda: quem entrou e a tecla para iniciar.</summary>
     public class LobbyHud
     {
         private const float Width = 520f;

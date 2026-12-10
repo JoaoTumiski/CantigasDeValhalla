@@ -5,32 +5,22 @@ using CantigasDeValhalla.Config;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// Decide se há "música" por perto: uma nota solta não conta, são precisas várias notas
-    /// seguidas (padrão: 5 em 8 segundos). Quando há, o jogador ganha o descanso musical e
-    /// a música de fundo do Valheim é silenciada, tanto para quem toca quanto para quem ouve.
-    /// </summary>
+    /// <summary>Várias notas seguidas contam como música: ligam o efeito de quem toca e abaixam a música do jogo.</summary>
     public static class MusicActivity
     {
-        /// <summary>Instantes das últimas notas de cada jogador que está tocando</summary>
         private static readonly Dictionary<int, Queue<float>> _recentNotes = new();
 
-        /// <summary>
-        /// Chamado a cada nota tocada (por mim ou por outro jogador).
-        /// </summary>
         public static void OnNoteHeard(Player source)
         {
             Player local = Player.m_localPlayer;
             if (local == null || source == null)
                 return;
 
-            // O Conjurador de Canto mostra o efeito já na primeira nota (a música começa de uma vez); com os outros
-            // instrumentos são precisas várias notas seguidas. A contagem corre em todo caso.
+            // O Conjurador mostra o efeito já na primeira nota; os outros instrumentos precisam de várias
             bool counts = CountsAsMusic(source);
             if (!counts && Items.ItemModels.FindLiveModel(Instruments.InstrumentRegistry.ConjurerId, source) == null)
                 return;
 
-            // Só quem está por perto de quem toca (o próprio músico sempre conta)
             if (source != local
                 && Vector3.Distance(local.transform.position, source.transform.position) > InstrumentConfig.MusicRadius.Value)
                 return;
@@ -41,9 +31,6 @@ namespace CantigasDeValhalla.Bard
             ShowEffect(source);
         }
 
-        // ---- efeito em volta de quem toca ----
-
-        /// <summary>Quanto tempo o efeito fica depois da última nota (o mesmo do silêncio da música do jogo)</summary>
         private const float EffectLingerSeconds = 4f;
 
         private class PlayerEffect
@@ -68,7 +55,7 @@ namespace CantigasDeValhalla.Bard
 
             GameObject[] objects = new GameObject[0];
 
-            // Com o Conjurador de Canto na mão, o efeito (o do hidromel de Berserkir) sai da orbe, não do personagem
+            // Com o Conjurador, o efeito sai da orbe
             string orbEffect = InstrumentConfig.MusicEffectConjurer.Value;
             Transform orb = string.IsNullOrWhiteSpace(orbEffect)
                 ? null
@@ -96,7 +83,7 @@ namespace CantigasDeValhalla.Bard
                 _effectRoutine = CantigasDeValhallaMod.Instance.StartCoroutine(EffectLoop());
         }
 
-        /// <summary>Esquece este jogador (saiu do jogo ou do alcance): o efeito dele já foi apagado por CastEffects.RemoveAttachedTo</summary>
+        /// <summary>O jogador saiu do jogo ou do alcance; o efeito dele já foi apagado.</summary>
         public static void Forget(Player player)
         {
             if (player == null)
@@ -107,7 +94,6 @@ namespace CantigasDeValhalla.Bard
             _recentNotes.Remove(id);
         }
 
-        /// <summary>Tira o efeito de quem parou de tocar, sumiu do mundo ou foi para longe</summary>
         private static IEnumerator EffectLoop()
         {
             var finished = new List<int>();
@@ -123,7 +109,7 @@ namespace CantigasDeValhalla.Bard
                 {
                     PlayerEffect effect = pair.Value;
 
-                    // O efeito preso à orbe some junto com ela (guardou o Conjurador): não há mais o que apagar
+                    // O efeito preso à orbe some junto com ela
                     bool destroyed = true;
                     foreach (GameObject go in effect.Objects)
                     {
@@ -155,7 +141,6 @@ namespace CantigasDeValhalla.Bard
             _effectRoutine = null;
         }
 
-        /// <summary>Registra a nota e diz se este jogador já tocou o mínimo na janela de tempo</summary>
         private static bool CountsAsMusic(Player source)
         {
             float now = Time.time;

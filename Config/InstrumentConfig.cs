@@ -15,10 +15,7 @@ namespace CantigasDeValhalla.Config
 
     public static class InstrumentConfig
     {
-        /// <summary>
-        /// Valores dos bônus de cada música: "base" no nível 1 e quanto soma por nível (no bônus cheio).
-        /// Chaves: MarchaArmor, FogueiraHeal, BerserkerSlash, BerserkerPenalty, TamboresDamage, ManhaEitr, ManhaHeal.
-        /// </summary>
+        /// <summary>Valores dos bônus: base no nível 1 e acréscimo por nível.</summary>
         public static readonly System.Collections.Generic.Dictionary<string, (ConfigEntry<float> Base, ConfigEntry<float> PerLevel)>
             BardValues = new();
 
@@ -41,18 +38,15 @@ namespace CantigasDeValhalla.Config
             BardValues[key] = (baseEntry, perLevelEntry);
         }
 
-        // Bônus de grupo: vários músicos conjurando juntos
         public static ConfigEntry<float> BardGroupRadius;
         public static ConfigEntry<float> BardGroupWindowSeconds;
         public static ConfigEntry<float> BardGroupExtraDifferent;
         public static ConfigEntry<float> BardGroupExtraSame;
         public static ConfigEntry<float> BardGroupMaxBonus;
 
-        // Remando para o Norte: duração do bônus de barco
         public static ConfigEntry<float> BoatDurationSeconds;
         public static ConfigEntry<float> BoatDurationPerLevel;
 
-        // Bônus do bardo: duração e espera crescem com o nível do instrumento
         public static ConfigEntry<float> BardDurationSeconds;
         public static ConfigEntry<float> BardDurationPerLevel;
         public static ConfigEntry<float> BardCooldownSeconds;
@@ -65,49 +59,40 @@ namespace CantigasDeValhalla.Config
         public static ConfigEntry<int> MusicMinNotes;
         public static ConfigEntry<float> MusicWindowSeconds;
 
-        // Distância em que a música dos instrumentos silencia a música do jogo
         public static ConfigEntry<float> MusicRadius;
 
-        // Efeito do jogo que fica em volta de quem está tocando música (some depois que para)
         public static ConfigEntry<string> MusicEffect;
         public static ConfigEntry<float> MusicEffectScale;
         public static ConfigEntry<string> MusicEffectConjurer;
         public static ConfigEntry<float> MusicEffectConjurerScale;
 
-        // Descanso musical: bônus das músicas de descanso (Rei da Montanha, Greensleeves, Ode à Alegria)
         public static ConfigEntry<float> RestStaminaRegen;
         public static ConfigEntry<float> RestHealPerTick;
         public static ConfigEntry<float> RestDurationSeconds;
 
-        // modo Conjurar: quando o bônus é concedido e como a porcentagem de acertos vira força do bônus
         public static ConfigEntry<float> RhythmCastSeconds;
         public static ConfigEntry<float> RhythmMinAccuracy;
         public static ConfigEntry<float> RhythmFullAccuracy;
 
-        // modo Conjurar: poucas teclas, estilo Guitar Hero
         public static ConfigEntry<string> RhythmLanesByQuality;
         public static ConfigEntry<float> DurabilityPerCast;
         public static ConfigEntry<KeyCode>[] RhythmKeys;
         public static ConfigEntry<HudCorner> RhythmCorner;
 
-        // Habilidade Bardo (ver PROPOSTA_HABILIDADE_E_NIVEIS.md)
         public static ConfigEntry<float> BardSkillStep;
         public static ConfigEntry<float> BardSkillValuePerLevel;
         public static ConfigEntry<float> BardSkillMilestoneValue;
         public static ConfigEntry<float> BardSkillMilestoneSeconds;
 
-        // Banda: sessão em grupo
         public static ConfigEntry<KeyCode> LobbyStartKey;
         public static ConfigEntry<string> LobbySign;
         public static ConfigEntry<float> LobbySignScale;
         public static ConfigEntry<float> LobbyJoinRadius;
 
-        // Juntar-se a quem toca (modo Ouvir): distância em que quem entrou para sozinho
         public static ConfigEntry<float> ListenLeaveDistance;
         public static ConfigEntry<float> LobbyLeaveDistance;
 
-        // Bateria de MIDIs de fora, sempre simplificada para tambor de guerra
-        // (as músicas do mod já têm a bateria pronta e não passam por isso)
+        // Só para MIDIs de fora; as músicas do mod já vêm prontas
         public static ConfigEntry<int> DrumMaxHitsPerSecond;
 
         // modo Conjurar: compensa o atraso entre apertar a tecla e o jogo registrar
@@ -115,7 +100,6 @@ namespace CantigasDeValhalla.Config
         public static ConfigEntry<float> RhythmHitWindow;
         public static ConfigEntry<float> DrumMinGapSameSound;
 
-        // Notas (uso geral para instrumentos melódicos)
         public static ConfigEntry<KeyCode> Note1;
         public static ConfigEntry<KeyCode> Note2;
         public static ConfigEntry<KeyCode> Note3;
@@ -124,7 +108,6 @@ namespace CantigasDeValhalla.Config
         public static ConfigEntry<KeyCode> Note6;
         public static ConfigEntry<KeyCode> Note7;
 
-        // Modificador de oitava
         public static ConfigEntry<KeyCode> OctaveModifier;
 
         // Pose do modelo 3D na mão: "px py pz rx ry rz escala" (metros, graus) por instrumento
@@ -133,11 +116,9 @@ namespace CantigasDeValhalla.Config
         public static ConfigEntry<string> ModelPoseDrum;
         public static ConfigEntry<string> ModelPoseConjurer;
 
-        // Baqueta do tambor: modelo à parte, pendurado na mão que não segura o tambor, enquanto ele está equipado
         public static ConfigEntry<string> ModelPoseStick;
         public static ConfigEntry<string> DrumHand;
 
-        // Gesto de batucar a cada nota do tambor (postura DualAxes): quanto tempo dura e quão rápido o animador roda
         public static ConfigEntry<float> DrumStrikeSeconds;
         public static ConfigEntry<float> DrumStrikeSpeed;
 
@@ -145,8 +126,7 @@ namespace CantigasDeValhalla.Config
             instrumentId == "Lute" ? ModelPoseLute : instrumentId == "Flute" ? ModelPoseFlute : instrumentId == "Drum" ? ModelPoseDrum
             : instrumentId == "Conjurer" ? ModelPoseConjurer : instrumentId == "Stick" ? ModelPoseStick : null;
 
-        // O mesmo, para quando o instrumento é guardado (aparece nas costas), a postura do corpo com ele na mão
-        // e o ponto das costas onde ele fica
+        // Pose nas costas, postura e ponto das costas
         private static readonly Dictionary<string, ConfigEntry<string>> _backPose = new();
         private static readonly Dictionary<string, ConfigEntry<string>> _hold = new();
         private static readonly Dictionary<string, ConfigEntry<string>> _place = new();
@@ -157,29 +137,31 @@ namespace CantigasDeValhalla.Config
 
         public static ConfigEntry<string> ModelPlace(string instrumentId) => _place.TryGetValue(instrumentId, out var e) ? e : null;
 
-        // Músicas da roda repetem até o jogador parar
+        // Ajuste no suporte de itens
+        private static readonly Dictionary<string, ConfigEntry<string>> _standVertical = new();
+        private static readonly Dictionary<string, ConfigEntry<string>> _standHorizontal = new();
+
+        public static ConfigEntry<string> StandVertical(string instrumentId) =>
+            _standVertical.TryGetValue(instrumentId, out var e) ? e : null;
+
+        public static ConfigEntry<string> StandHorizontal(string instrumentId) =>
+            _standHorizontal.TryGetValue(instrumentId, out var e) ? e : null;
+
         public static ConfigEntry<bool> LoopSongs;
 
-        // Volume de cada instrumento (a flauta e o alaúde estavam altos demais perto do tambor)
         public static ConfigEntry<float> VolumeFlute;
         public static ConfigEntry<float> VolumeLute;
         public static ConfigEntry<float> VolumeDrum;
         public static ConfigEntry<float> DrumGain;
 
-        // Volume geral de tudo que o mod toca (slider nas configurações de áudio do jogo)
         public static ConfigEntry<float> MasterVolume;
 
-        /// <summary>
-        /// Volume em uso agora. Acompanha o slider enquanto o jogador mexe nele e só vira
-        /// MasterVolume (salvo no arquivo) quando ele confirma; ao cancelar, volta ao salvo.
-        /// </summary>
+        /// <summary>Volume em uso: acompanha o slider e só é salvo quando o jogador confirma.</summary>
         public static float LiveMasterVolume = 0.7f;
 
         public static void Init(ConfigFile config)
         {
-            // VALORES FIXOS: tudo que não pode variar de jogador para jogador (balanço, efeitos, pose dos modelos,
-            // raios da banda...) vive aqui no código, com o valor padrão de cada Bind. Eles usam este arquivo
-            // em memória, que nunca é gravado: o .cfg do jogador fica só com as preferências dele.
+            // Balanceamento e visual são fixos. Este arquivo nunca é gravado: o .cfg do jogador só tem preferências.
             ConfigFile hidden = new ConfigFile(
                 System.IO.Path.Combine(System.IO.Path.GetTempPath(), "cantigas_valores_fixos.cfg"), false);
             hidden.SaveOnConfigSet = false;
@@ -314,7 +296,6 @@ namespace CantigasDeValhalla.Config
                 )
             );
 
-            // Bônus das outras músicas (valores no bônus cheio)
             BindBardValue(hidden, "MarchaArmor", "Marcha de Valhalla: armadura somada", 5f, 4.2f, 200f);
             BindBardValue(hidden, "FogueiraHeal", "Fogueira do Salão: vida a cada 5 segundos", 4f, 1.8f, 100f);
             BindBardValue(hidden, "BerserkerSlash", "Fúria de Berserker: dano cortante somado a cada ataque", 10f, 6f, 500f);
@@ -440,7 +421,6 @@ namespace CantigasDeValhalla.Config
                 )
             );
 
-            // Fileira de teclas da mão direita: H J K L e, com 5 pistas, P
             KeyCode[] defaultKeys = { KeyCode.H, KeyCode.J, KeyCode.K, KeyCode.L, KeyCode.P };
             RhythmKeys = new ConfigEntry<KeyCode>[defaultKeys.Length];
             for (int i = 0; i < defaultKeys.Length; i++)
@@ -449,7 +429,7 @@ namespace CantigasDeValhalla.Config
                     "Rhythm",
                     "Key" + (i + 1),
                     defaultKeys[i],
-                    "modo Conjurar: tecla da pista " + (i + 1) + " (da mais grave para a mais aguda)"
+                    "Modo Conjurar: tecla da pista " + (i + 1) + " (da mais grave para a mais aguda)"
                 );
             }
 
@@ -457,7 +437,7 @@ namespace CantigasDeValhalla.Config
                 "Rhythm",
                 "Corner",
                 HudCorner.BottomRight,
-                "modo Conjurar: canto da tela onde fica o painel (BottomRight, BottomLeft, TopRight, TopLeft)"
+                "Modo Conjurar: canto da tela onde fica o painel (BottomRight, BottomLeft, TopRight, TopLeft)"
             );
 
             MusicEffect = hidden.Bind(
@@ -468,8 +448,6 @@ namespace CantigasDeValhalla.Config
                 + "que para (vazio = sem efeito)"
             );
 
-            // Conjurador de Canto: em vez dos vaga-lumes, o efeito do hidromel de Berserkir saindo da orbe (começa de uma vez
-            // com a música e fica até ela parar). O tamanho original é o aprovado nos testes.
             MusicEffectConjurer = hidden.Bind(
                 "Music",
                 "EffectConjurer",
@@ -601,7 +579,7 @@ namespace CantigasDeValhalla.Config
                 "HitWindow",
                 0.12f,
                 new ConfigDescription(
-                    "modo Conjurar: quanto antes ou depois da nota (em segundos) o aperto ainda conta como acerto. Menor = mais difícil.",
+                    "Modo Conjurar: quanto antes ou depois da nota (em segundos) o aperto ainda conta como acerto. Menor = mais difícil.",
                     new AcceptableValueRange<float>(0.04f, 0.3f)
                 )
             );
@@ -611,7 +589,7 @@ namespace CantigasDeValhalla.Config
                 "Offset",
                 0f,
                 new ConfigDescription(
-                    "modo Conjurar: ajuste de tempo em segundos. Se você acerta sempre cedo, use um valor negativo; se acerta sempre tarde, positivo.",
+                    "Modo Conjurar: ajuste de tempo em segundos. Se você acerta sempre cedo, use um valor negativo; se acerta sempre tarde, positivo.",
                     new AcceptableValueRange<float>(-0.3f, 0.3f)
                 )
             );
@@ -667,13 +645,12 @@ namespace CantigasDeValhalla.Config
                 )
             );
 
-            // O Unity limita o volume de um AudioSource a 1,0; para o tambor ficar mais alto use DrumGain
             VolumeDrum = config.Bind(
                 "Volume",
                 "Drum",
                 1f,
                 new ConfigDescription(
-                    "Volume do tambor (0 a 1; acima de 1 o Unity ignora, use DrumGain)",
+                    "Volume do tambor (0 a 1)",
                     new AcceptableValueRange<float>(0f, 1f)
                 )
             );
@@ -692,12 +669,10 @@ namespace CantigasDeValhalla.Config
                 "Songs",
                 "LoopSongs",
                 true,
-                "Se true, a música escolhida na roda repete em loop até ser parada"
+                "Repete a música escolhida na roda até você parar"
             );
 
-            // ---- aparência dos modelos 3D: fixa no código, nada disto vai para o arquivo de configuração do jogador ----
-            // Pose = "posição x y z (metros), rotação x y z (graus) e tamanho". A postura do corpo (Hold*) e o ponto das
-            // costas (BackPlace*) usam os nomes do jogo (AnimationState e ItemType).
+            // Pose: posição x y z (metros), rotação x y z (graus) e tamanho. Hold* e BackPlace* usam os nomes do jogo.
             const string PoseHelp = "Pose do modelo 3D: posição x y z (metros), rotação x y z (graus) e tamanho.";
 
             ModelPoseLute = hidden.Bind("Visual", "PoseLute", "0.05 -0.1 0.4 270 90 90 1.7", PoseHelp);
@@ -706,11 +681,9 @@ namespace CantigasDeValhalla.Config
             ModelPoseConjurer = hidden.Bind("Visual", "PoseConjurer", "0 0.18 0 0 0 0 1", PoseHelp);
             ModelPoseStick = hidden.Bind("Visual", "PoseStick", "0 0 0.15 90 0 0 1.5", PoseHelp);
 
-            // O tambor fica na mão esquerda e a baqueta na direita
             DrumHand = hidden.Bind("Visual", "DrumHand", "Left",
                 "Mão em que fica o tambor (Left ou Right). A baqueta fica na outra.");
 
-            // Gesto de batucar a cada nota do tambor (postura DualAxes)
             DrumStrikeSeconds = hidden.Bind(
                 "Visual",
                 "DrumStrikeSeconds",
@@ -727,7 +700,6 @@ namespace CantigasDeValhalla.Config
                     "Velocidade do animador durante o gesto de batucar (1 = normal).",
                     new AcceptableValueRange<float>(0.5f, 6f)));
 
-            // Nas costas (instrumento guardado), postura do corpo com ele na mão e ponto das costas onde ele fica
             string[] ids = { "Lute", "Flute", "Drum", "Conjurer" };
             string[] backPoses = { "0 0 0.2 20 60 40 1.7", "-0.02 0.02 0.16 10 85 -90 2.2", "0 0 0.28 0 60 60 1.5", "0 0 0 0 0 0 1" };
             string[] holds = { "Crossbow", "Greatsword", "DualAxes", "MagicItem" };
@@ -739,11 +711,20 @@ namespace CantigasDeValhalla.Config
                 _place[ids[i]] = hidden.Bind("Visual", "BackPlace" + ids[i], "Bow", "Ponto das costas em que o instrumento aparece quando guardado.");
             }
 
-            // A baqueta vai junto com o tambor guardado, no mesmo ponto das costas; esta é a pose dela em relação a esse ponto
+            // A baqueta guardada, relativa ao mesmo ponto das costas
             _backPose["Stick"] = hidden.Bind("Visual", "BackPoseStick", "0.05 -0.08 0.25 95 20 45 1.5", PoseHelp);
 
+            // No suporte de itens, o ajuste vale sobre a orientação natural do modelo (mesmo formato de pose)
+            string[] standIds = { "Lute", "Flute", "Drum", "Conjurer" };
+            string[] standVertical = { "0 0 0 270 180 0 1.2", "0 0 0 0 0 90 1.2", "0 0 0 270 180 0 1", "0 0.15 0.05 0 0 0 1.4" };
+            string[] standHorizontal = { "0 0.13 0 270 0 0 1", "0 0.05 0 0 0 90 1", "0 0.05 0 270 0 0 1", "0 0.2 0 0 0 0 1.4" };
 
-            // Notas (layout padrão)
+            for (int i = 0; i < standIds.Length; i++)
+            {
+                _standVertical[standIds[i]] = hidden.Bind("Visual", "StandVertical" + standIds[i], standVertical[i], PoseHelp);
+                _standHorizontal[standIds[i]] = hidden.Bind("Visual", "StandHorizontal" + standIds[i], standHorizontal[i], PoseHelp);
+            }
+
             Note1 = config.Bind("Input", "Note1", KeyCode.L, "Nota 1");
             Note2 = config.Bind("Input", "Note2", KeyCode.K, "Nota 2");
             Note3 = config.Bind("Input", "Note3", KeyCode.J, "Nota 3");
@@ -752,12 +733,11 @@ namespace CantigasDeValhalla.Config
             Note6 = config.Bind("Input", "Note6", KeyCode.O, "Nota 6");
             Note7 = config.Bind("Input", "Note7", KeyCode.I, "Nota 7");
 
-            // Oitava
             OctaveModifier = config.Bind(
                 "Input",
                 "OctaveModifier",
                 KeyCode.LeftShift,
-                "Modificador de oitava (ex: Shift)"
+                "Tecla que, segurada, toca a oitava alta"
             );
         }
     }

@@ -4,23 +4,18 @@ using System.Linq;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>Uma conjuração de um músico do grupo</summary>
     public struct GroupMember
     {
         public string Instrument;
         public int Level;
 
-        /// <summary>Força do bônus dele, de 0 a 1 (pela porcentagem de acertos)</summary>
         public float Strength;
 
-        /// <summary>Segundos a mais de duração que a habilidade Bardo dele dá</summary>
         public float DurationBonus;
     }
 
-    /// <summary>Resultado do grupo: o nível e a força com que o bônus é aplicado</summary>
     public struct GroupResult
     {
-        /// <summary>Nível do melhor músico (define duração e valores base)</summary>
         public int Level;
 
         /// <summary>Média das forças vezes o bônus de banda (pode passar de 1, até 1 + teto)</summary>
@@ -29,19 +24,14 @@ namespace CantigasDeValhalla.Bard
         /// <summary>Quanto a banda aumentou o bônus: 1 = ninguém ajudou, 1,4 = teto</summary>
         public float BandMultiplier;
 
-        /// <summary>Segundos a mais de duração (o maior entre os músicos)</summary>
         public float DurationBonus;
 
         public int Members;
     }
 
     /// <summary>
-    /// Conta do bônus de grupo. Sem dependência do Unity, para poder ser testada fora do jogo.
-    ///
-    /// - A força é a MÉDIA das forças dos músicos.
-    /// - O nível do grupo é o do melhor músico, mais uma fração do nível de cada outro:
-    ///   a de quem toca um instrumento DIFERENTE (padrão 25%) ou REPETIDO (padrão 10%).
-    /// - O ganho da banda tem teto (padrão +40%) sobre o bônus de um músico só.
+    /// Força média dos músicos e nível do melhor deles, somado a uma fração dos outros (maior para instrumentos
+    /// diferentes), com teto. Não depende do Unity.
     /// </summary>
     public static class GroupMath
     {
@@ -54,7 +44,6 @@ namespace CantigasDeValhalla.Bard
             if (members == null || members.Count == 0)
                 return new GroupResult { Level = 1, Strength = 0f, BandMultiplier = 1f, Members = 0 };
 
-            // O melhor músico (maior nível; no empate, o mais forte)
             GroupMember best = members
                 .OrderByDescending(m => m.Level)
                 .ThenByDescending(m => m.Strength)
@@ -67,7 +56,7 @@ namespace CantigasDeValhalla.Bard
 
             foreach (GroupMember member in members.OrderByDescending(m => m.Level))
             {
-                // pula uma vez o melhor músico (é o primeiro com o mesmo nível e instrumento)
+                // Pula uma vez o próprio melhor músico
                 if (!skippedBest && member.Level == best.Level && member.Instrument == best.Instrument
                     && Math.Abs(member.Strength - best.Strength) < 1e-6f)
                 {

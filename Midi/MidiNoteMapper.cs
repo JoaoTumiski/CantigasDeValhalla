@@ -31,7 +31,6 @@ namespace CantigasDeValhalla.Midi
 
             if (instrumentId == "Drum")
             {
-                // Tambor: só toca a percussão da música (sem percussão, fica em silêncio)
                 if (!isPercussionChannel)
                     return false;
 
@@ -39,12 +38,10 @@ namespace CantigasDeValhalla.Midi
             }
             else
             {
-                // Instrumentos melódicos ignoram a percussão
                 if (isPercussionChannel)
                     return false;
 
-                // Com mais de uma voz melódica, cada instrumento fica com uma parte:
-                // flauta = melodia principal, alaúde = acompanhamento
+                // Com mais de uma voz, a flauta fica com a melodia e o alaúde com o acompanhamento
                 if (song.MelodicChannelCount > 1)
                 {
                     bool isLead = midiNote.Channel == song.LeadChannel;
@@ -57,7 +54,7 @@ namespace CantigasDeValhalla.Midi
                 }
                 else if (song.Instrument == null && song.SplitPitch >= 0)
                 {
-                    // Uma voz só com acordes: graves para o alaúde, agudos para a flauta
+                    // Voz única com acordes: graves no alaúde, agudos na flauta
                     if (instrumentId == "Flute" && midiNote.Pitch < song.SplitPitch)
                         return false;
 
@@ -98,7 +95,6 @@ namespace CantigasDeValhalla.Midi
             return best;
         }
 
-        /// <summary>Qual dos 14 sons do tambor (0..13) toca uma nota de percussão GM</summary>
         public static int DrumSoundIndex(int pitch) => PercussionIndex(pitch);
 
         /// <summary>

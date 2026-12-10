@@ -9,11 +9,8 @@ using CantigasDeValhalla.Items;
 namespace CantigasDeValhalla.Patches
 {
     /// <summary>
-    /// O tambor e a baqueta. Para o jogo é um item só (o tambor, de mão direita); o mod passa o visual do tambor para a
-    /// mão esquerda e pendura o modelo da baqueta na direita enquanto o tambor estiver equipado, e tira quando guardar.
-    ///
-    /// Roda em todo VisEquipment, o desenho do equipamento de cada personagem, então quem está por perto também vê
-    /// a baqueta no tambor dos outros jogadores. O Conjurador de Canto usa o mesmo truque (modelo na mão esquerda).
+    /// Passa o tambor para a mão esquerda e põe a baqueta na direita. Roda em todo VisEquipment, então os outros
+    /// jogadores também veem. O Conjurador de Canto usa o mesmo truque.
     /// </summary>
     [HarmonyPatch(typeof(VisEquipment), "SetRightHandEquipped")]
     public static class DrumStickPatch
@@ -39,8 +36,6 @@ namespace CantigasDeValhalla.Patches
 
             string id = InstrumentRegistry.InstrumentIdOfItem(itemPrefab.name);
 
-            // Conjurador de Canto: item de mão direita para o jogo (só se equipa sozinho), mas o modelo aparece na esquerda,
-            // com a postura de magia; sem baqueta
             if (id == InstrumentRegistry.ConjurerId)
             {
                 if (__instance.m_leftHand != null)
@@ -52,8 +47,6 @@ namespace CantigasDeValhalla.Patches
             if (id != "Drum")
                 return;
 
-            // Para o jogo o tambor é um item de mão direita; o visual vai para a mão configurada (padrão: esquerda)
-            // e a baqueta fica na outra
             bool drumOnRight = string.Equals(InstrumentConfig.DrumHand?.Value, "Right", StringComparison.OrdinalIgnoreCase);
             Transform drumHand = drumOnRight ? __instance.m_rightHand : __instance.m_leftHand;
             Transform stickHand = drumOnRight ? __instance.m_leftHand : __instance.m_rightHand;
@@ -72,7 +65,6 @@ namespace CantigasDeValhalla.Patches
         private static readonly System.Reflection.FieldInfo RightItemInstance =
             AccessTools.Field(typeof(VisEquipment), "m_rightItemInstance");
 
-        /// <summary>Passa o visual do tambor, que o jogo criou na mão direita, para outro ponto de mão</summary>
         private static void MoveDrumToHand(VisEquipment visual, Transform hand)
         {
             var drum = RightItemInstance.GetValue(visual) as GameObject;

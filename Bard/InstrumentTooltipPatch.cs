@@ -6,11 +6,7 @@ using CantigasDeValhalla.Instruments;
 
 namespace CantigasDeValhalla.Bard
 {
-    /// <summary>
-    /// Texto do instrumento (o que aparece ao passar o mouse no item). O item é uma cópia de uma espada, então o
-    /// texto do jogo falaria de dano, bloqueio e aparo: aqui ele é substituído por um próprio, com descrição, peso,
-    /// qualidade, durabilidade, nível do instrumento, teclas e o que o Bardo do jogador dá.
-    /// </summary>
+    /// <summary>O item é uma cópia de uma espada, então o texto do jogo é trocado por um próprio.</summary>
     [HarmonyPatch(
         typeof(ItemDrop.ItemData),
         nameof(ItemDrop.ItemData.GetTooltip),
@@ -42,7 +38,6 @@ namespace CantigasDeValhalla.Bard
                 __result = text.ToString();
                 return false;
             }
-
 
             if (item.m_shared.m_maxQuality > 1 && !crafting)
                 text.AppendFormat("\n$item_quality: <color=orange>{0}</color> (de {1})", qualityLevel, item.m_shared.m_maxQuality);
