@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Página do mod com mais informações.
+
 ## 1.0.1
 
 - Corrige os instrumentos sem som quando o mod é instalado pelo gerenciador de mods.
