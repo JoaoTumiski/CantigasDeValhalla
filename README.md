@@ -1,6 +1,6 @@
 # Cantigas de Valhalla
 
-> **Sobre o uso de IA:** sou desenvolvedor e não sei modelagem 3D. Por isso os modelos 3D, as texturas e os ícones atuais foram gerados com IA, e vou trocá-los aos poucos por versões feitas por mim. O código e os textos também tiveram ajuda de IA. Os sons dos instrumentos são meus, produzidos no FL Studio.
+> **Sobre o uso de IA:** sou desenvolvedor e não sei modelagem 3D. Por isso os modelos 3D, as texturas e os ícones atuais foram gerados com IA, e vou trocá-los aos poucos por versões feitas por mim. Os sons dos instrumentos são meus, produzidos no FL Studio.
 
 Todo salão viking precisa de um bardo. Com este mod você fabrica instrumentos, toca músicas à beira da fogueira e transforma uma boa apresentação em bônus para o grupo antes de encarar o próximo chefe.
 
